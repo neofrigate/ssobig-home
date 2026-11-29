@@ -8,14 +8,40 @@ import * as cutoff from "../src/features/day-nammae/applicationCutoff.ts";
 import * as integrity from "../src/lib/day-nammae-application-integrity.ts";
 import * as edgeErrors from "../src/lib/day-nammae-edge-errors.ts";
 
+const APPLY_MODULE_PREFIX = "@/lib/day-nammae-apply/";
+const APPLY_MODULE_DIR = new URL("../src/lib/day-nammae-apply/", import.meta.url);
+const ROUTE_URL = new URL("../src/app/api/offline/day-nammae/apply/route.ts", import.meta.url);
+
+// Transpiles route.ts and every @/lib/day-nammae-apply/* module it reaches into
+// one vm context, so the injected fakes (Sentry, supabase, fetch, console)
+// apply inside the split modules too. Other imports must be in `imports`.
+function loadRouteModule(imports, globals) {
+  const context = vm.createContext(globals);
+  const cache = new Map();
+  const load = (fileUrl) => {
+    const key = fileUrl.href;
+    if (cache.has(key)) return cache.get(key).exports;
+    const module = { exports: {} };
+    cache.set(key, module);
+    const { outputText } = ts.transpileModule(readFileSync(fileUrl, "utf8"), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    });
+    const run = vm.runInContext(`(function (module, exports, require) {\n${outputText}\n})`, context);
+    run(module, module.exports, name => {
+      if (name.startsWith(APPLY_MODULE_PREFIX)) {
+        return load(new URL(`${name.slice(APPLY_MODULE_PREFIX.length)}.ts`, APPLY_MODULE_DIR));
+      }
+      assert.ok(name in imports, name);
+      return imports[name];
+    });
+    return module.exports;
+  };
+  return load(ROUTE_URL);
+}
+
 async function submitWithEdgeResponse(status, body) {
   const captured = [];
   const logs = [];
-  const module = { exports: {} };
-  const source = readFileSync(new URL("../src/app/api/offline/day-nammae/apply/route.ts", import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  });
   const scope = { setTag() {}, setContext() {}, setFingerprint() {}, setExtra() {} };
   const imports = {
     "@/features/day-nammae/waitlistAlertErrors": errors,
@@ -27,9 +53,7 @@ async function submitWithEdgeResponse(status, body) {
     "next/server": { NextResponse: Response },
     "@supabase/supabase-js": { createClient() { throw new Error("Unexpected database mutation"); } },
   };
-  vm.runInNewContext(outputText, {
-    module, exports: module.exports,
-    require: name => { assert.ok(name in imports, name); return imports[name]; },
+  const route = loadRouteModule(imports, {
     process: { env: { SUPABASE_SERVICE_ROLE_KEY: "test-only" } },
     console: Object.fromEntries(["log", "warn", "error"].map(level => [level, (...args) => logs.push({ level, args })])),
     fetch: async () => Response.json(body, { status }),
@@ -40,7 +64,7 @@ async function submitWithEdgeResponse(status, body) {
     gender: "여성", schedule: "10/24 (토) 15:00", name: "테스트", phone: "01000000000",
     applicationMode: "waitlist_alert", client_request_id: "test-waitlist-approved",
   })) form.set(key, value);
-  const response = await module.exports.POST(new Request("http://localhost/api/offline/day-nammae/apply", { method: "POST", body: form }));
+  const response = await route.POST(new Request("http://localhost/api/offline/day-nammae/apply", { method: "POST", body: form }));
   return { response, body: await response.json(), captured, logs };
 }
 
