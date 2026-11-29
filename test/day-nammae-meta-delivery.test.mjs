@@ -1,10 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 import vm from 'node:vm';
 
-const route = readFileSync('src/app/api/offline/day-nammae/apply/route.ts', 'utf8');
+// route.ts plus the modules it was split into (src/lib/day-nammae-apply/).
+const route = [
+  'src/app/api/offline/day-nammae/apply/route.ts',
+  ...readdirSync('src/lib/day-nammae-apply').filter(name => name.endsWith('.ts')).sort()
+    .map(name => `src/lib/day-nammae-apply/${name}`),
+].map(file => readFileSync(file, 'utf8')).join('\n');
 const flow = readFileSync('src/components/day-nammae/apply/LoveBuddiesApplyFlow.tsx', 'utf8');
 test('server conversions persist in a private outbox instead of a best-effort cross-project request', () => {
   assert.match(route, /from\("day_nammae_meta_outbox"\)\.upsert/);
