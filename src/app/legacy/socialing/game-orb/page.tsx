@@ -217,7 +217,7 @@ export default function GameOrbPage() {
         <div className="z-10 flex flex-col items-center md:max-w-[720px] w-full px-5 pb-0 mt-[30px]">
           {/* 소셜지니어스 섹션 */}
           <Link
-            href="/socialing/game-orb/social_genius"
+            href="/offline/mafia"
             className="group flex flex-row gap-3 sm:gap-4 w-full items-center mb-6 sm:mb-8"
           >
             {/* 포스터 */}

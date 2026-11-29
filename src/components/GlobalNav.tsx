@@ -44,7 +44,8 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
   // 소셜링 페이지들 (투명 배경 유지)
   const isSocialingPage =
     pathname.startsWith("/socialing/love-buddies") ||
-    pathname.startsWith("/socialing/game-orb");
+    pathname.startsWith("/socialing/game-orb") ||
+    pathname.startsWith("/legacy/socialing/game-orb");
   // 소셜링 메인 페이지 (스크롤에 따라 변경)
   const isSocialingMainPage = pathname === "/socialing";
   // 메인 홈 페이지

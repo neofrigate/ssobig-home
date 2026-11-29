@@ -115,7 +115,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/brand/love_buddies",
-        destination: "/socialing/love-buddies",
+        destination: "/offline/11namme",
         permanent: true,
       },
       {
@@ -147,6 +147,52 @@ const nextConfig: NextConfig = {
       {
         source: "/socialing/game-orb/event",
         destination: "/legacy/socialing/game-orb/event",
+        permanent: false,
+      },
+      {
+        source: "/socialing/love-buddies",
+        destination: "/offline/11namme",
+        permanent: false,
+      },
+      // Removed legacy pages (2026-11): keep old URLs off 404.
+      {
+        source: "/legacy/game-orb/real_genius",
+        destination: "/offline/mafia",
+        permanent: false,
+      },
+      {
+        source: "/legacy/game-orb/devils-plan",
+        destination: "/offline",
+        permanent: false,
+      },
+      {
+        source: "/legacy/game-orb/demoday",
+        destination: "/offline",
+        permanent: false,
+      },
+      {
+        source: "/legacy/love-buddies/detail",
+        destination: "/offline/11namme",
+        permanent: false,
+      },
+      {
+        source: "/legacy/love-buddies/detail2",
+        destination: "/offline/11namme",
+        permanent: false,
+      },
+      {
+        source: "/legacy/love-buddies/day_nammae",
+        destination: "/offline/11namme",
+        permanent: false,
+      },
+      {
+        source: "/legacy/socialing/love-buddies",
+        destination: "/offline/11namme",
+        permanent: false,
+      },
+      {
+        source: "/legacy/socialing",
+        destination: "/offline",
         permanent: false,
       },
       {
