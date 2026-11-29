@@ -18,7 +18,8 @@
     "optimize-all-images": "node scripts/optimize-all-images.js",
     "legal:generate": "node scripts/generate-legal-pages.mjs",
     "legal:check": "node scripts/generate-legal-pages.mjs --check",
-    "test:legal": "node --test test/legal-pages.test.mjs"
+    "test:legal": "node --test test/legal-pages.test.mjs",
+    "test": "node --experimental-strip-types --test test/*.test.mjs"
   },
   "dependencies": {
     "@notionhq/client": "^5.3.0",
