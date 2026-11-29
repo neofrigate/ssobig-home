@@ -111,12 +111,12 @@ test("edge failures reach Sentry with a stable English message", async () => {
 });
 
 test("client preserves the approved refusal code and server guidance", () => {
-  const file = new URL("../src/components/day-nammae/apply/LoveBuddiesApplyFlow.tsx", import.meta.url);
+  const file = new URL("../src/components/day-nammae/apply/lib/submit-transport.ts", import.meta.url);
   const source = ts.createSourceFile(file.pathname, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const names = ["isSubmitFailureCode", "getResponseErrorCode", "buildResponseFailureMessage"];
   const functions = source.statements
     .filter(node => ts.isFunctionDeclaration(node) && names.includes(node.name?.text))
-    .map(node => node.getText(source)).join("\n");
+    .map(node => node.getText(source).replace(/^export /, "")).join("\n");
   const { outputText } = ts.transpileModule(functions, { compilerOptions: { target: ts.ScriptTarget.ES2022 } });
   const client = vm.runInNewContext(outputText + ";({ getResponseErrorCode, buildResponseFailureMessage })", {
     WAITLIST_ALERT_ALREADY_APPROVED_CODE: errors.WAITLIST_ALERT_ALREADY_APPROVED_CODE,

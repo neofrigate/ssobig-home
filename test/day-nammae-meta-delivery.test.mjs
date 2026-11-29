@@ -10,7 +10,10 @@ const route = [
   ...readdirSync('src/lib/day-nammae-apply').filter(name => name.endsWith('.ts')).sort()
     .map(name => `src/lib/day-nammae-apply/${name}`),
 ].map(file => readFileSync(file, 'utf8')).join('\n');
-const flow = readFileSync('src/components/day-nammae/apply/LoveBuddiesApplyFlow.tsx', 'utf8');
+// LoveBuddiesApplyFlow.tsx plus the modules it was split into (same folder).
+const flow = readdirSync('src/components/day-nammae/apply', { recursive: true })
+  .filter(name => /\.tsx?$/.test(name)).sort()
+  .map(name => readFileSync(`src/components/day-nammae/apply/${name}`, 'utf8')).join('\n');
 test('server conversions persist in a private outbox instead of a best-effort cross-project request', () => {
   assert.match(route, /from\("day_nammae_meta_outbox"\)\.upsert/);
   assert.match(route, /onConflict: "event_id", ignoreDuplicates: true/);

@@ -17,7 +17,8 @@
 
 | 날짜 | 브랜치 | 작업 내용 | 상태 |
 |------|--------|----------|------|
-| 2026-11-29 | refactor/r2-apply-route-2026-11-29 | R2: 일일남매 신청 API `route.ts` 1,696줄→81줄 분해, `src/lib/day-nammae-apply/` 13개 모듈(상수·폼·검증·edge 응답·storage·CAPI·로깅·단계 핸들러). 옮긴 헬퍼 53개는 글자 그대로, POST만 단계 함수로 분리. 옛/새 코드 25개 시나리오 차등 비교(응답·헤더·로그·Sentry·DB/fetch 호출) 전부 동일, 테스트 78·lint·tsc·build 통과 | 로컬 커밋(미푸시) |
+| 2026-11-29 | refactor/r3-apply-flow-2026-11-29 | R3: 일일남매 신청 화면 `LoveBuddiesApplyFlow.tsx` 3,809줄→999줄. `apply/lib/` 10개(타입·상수·분석·단계·사진·인앱·제출·쿠폰 등), `apply/hooks/` 6개, 모달 2개·완료 화면·추천코드 렌더 함수 분리. 최상위 선언 116개 글자 그대로, hook 호출 순서 43개 동일, 테스트 78·lint·tsc·build·브라우저 E2E(referral 3종) 통과 | 로컬 커밋(미푸시) |
+| 2026-11-29 | refactor/r2-apply-route-2026-11-29 | R2: 일일남매 신청 API `route.ts` 1,696줄→81줄 분해, `src/lib/day-nammae-apply/` 13개 모듈(상수·폼·검증·edge 응답·storage·CAPI·로깅·단계 핸들러). 옮긴 헬퍼 53개는 글자 그대로, POST만 단계 함수로 분리. 옛/새 코드 25개 시나리오 차등 비교(응답·헤더·로그·Sentry·DB/fetch 호출) 전부 동일, 테스트 78·lint·tsc·build 통과 | PR #141 머지·운영 배포 |
 | 2026-11-29 | refactor/r1-cleanup-2026-11-29 | R1: 미사용 `DayNammeApplyFlow.tsx`(827줄)·캐시버스트 복제본 정리(V2→원래 이름으로 합침, 1401줄 감소), `npm test` 추가, GitHub Actions CI(lint·tsc·legal:check·test) 추가. Hydration(SSOBIG-HOME-7) 조사: 코드 원인 없음, 유입 URL `/socialing/game-orb(/event)`·`/offline/11nam`이 운영 404(2025-12 legacy 이동 후 리다이렉트 없음) + 인앱 브라우저 DOM 주입 추정 → 옛 주소 3개 307 리다이렉트 추가, `/brand/game_orb` 목적지도 legacy로 수정 | PR #140 머지·운영 배포 |
 | 2026-11-28 | refactor/sentry-quality-2026-11-28 | Sentry 미해결 25건 원인별 정리, 일일남매 신청 업무 거절(400/409/422)을 사용자 사유 그대로 응답·Sentry 제외, Sentry 제목 영어 고정·화면 문구/파일명 제외, 브라우저·확장 노이즈 필터, 개발환경 전송 끔, 이미지 프록시 2곳 호스트 허용목록·TLS 검증 복구, PR #139 머지·운영 배포, Sentry 해결 15·보관 9 | 완료 |
 | 2026-11-26 | claude/creator-wording | `/creator` 문구 수정: 1단계 자료 저작권 안내문을 "직접 준비하시는 경우, 상업적 이용에 필요한 저작권(이용권)"으로, 4단계 텀블벅 마케팅 비용 설명의 `지인 페이백`을 `프로모션 비용`으로 변경. 정산 예시 이미지(`public/creator/settlement-sample-v4.jpg`) 하단 각주는 이미지 안 글자라 미수정 — 원본 문구는 ssobig-story `settlement/index.html:824`, 수정 후 재캡처 필요 | 로컬 커밋(미푸시) |
@@ -58,7 +59,7 @@
 
 ## 보류/이슈
 
-- 2026-11-28 리팩토링 계획(R1·R2 완료, R3~R5 대기): 일일남매 신청 화면(3,757줄) 분해, 플레이룸 대형 파일 분해, legacy 페이지 정리. 사용자 선택 대기.
+- 2026-11-28 리팩토링 계획(R1~R3 완료, R4·R5 대기): 플레이룸 대형 파일 분해, legacy 페이지 정리. 사용자 선택 대기.
 - 남은 옛 경로 참조: `EventPopup.tsx`(이벤트 페이지 숨김 조건), `GlobalNav.tsx`(소셜링 배경), `legacy/socialing/page.tsx` 링크가 `/socialing/game-orb` 기준. 리다이렉트로 동작은 되나 legacy 경로 기준으로 정리 필요.
 
 - 로컬 preview는 `next dev`/`turbopack`에서 `_next/static/chunks/main-app.js` 계열 404와 `.next` 캐시 꼬임이 반복됨.
