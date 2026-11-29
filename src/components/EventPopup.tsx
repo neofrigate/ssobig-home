@@ -14,7 +14,10 @@ const EventPopup: React.FC = () => {
     setIsMounted(true);
 
     // 이벤트 페이지에서는 팝업을 표시하지 않음
-    if (pathname === "/socialing/game-orb/event") {
+    if (
+      pathname === "/socialing/game-orb/event" ||
+      pathname === "/legacy/socialing/game-orb/event"
+    ) {
       return;
     }
 
@@ -80,7 +83,7 @@ const EventPopup: React.FC = () => {
 
           {/* 이벤트 이미지 - 클릭 시 이벤트 페이지로 이동 */}
           <Link
-            href="/socialing/game-orb/event"
+            href="/legacy/socialing/game-orb/event"
             onClick={handleClose}
             className="block cursor-pointer"
           >
