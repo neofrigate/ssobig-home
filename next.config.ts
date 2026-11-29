@@ -135,8 +135,24 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/brand/game_orb",
-        destination: "/socialing/game-orb",
+        destination: "/legacy/socialing/game-orb",
         permanent: true,
+      },
+      // Old ad links: game-orb moved under /legacy (2025-12) and left these 404.
+      {
+        source: "/socialing/game-orb",
+        destination: "/legacy/socialing/game-orb",
+        permanent: false,
+      },
+      {
+        source: "/socialing/game-orb/event",
+        destination: "/legacy/socialing/game-orb/event",
+        permanent: false,
+      },
+      {
+        source: "/offline/11nam",
+        destination: "/offline/11namme",
+        permanent: false,
       },
       {
         source: "/brand/game_orb/real_genius",
