@@ -89,6 +89,17 @@ export default function ChannelTalk() {
   }, [channelLanguage, isDayNammeFocusedPage]);
 
   useEffect(() => {
+    if (isDayNammeFocusedPage) return;
+
+    const section = pathname.split("/")[1];
+    if (pathname === "/" || section === "project" || section === "playroom" || section === "playroom_hide") {
+      window.ChannelIO?.("setPage", "ssobig-home/tool-inquiry");
+    } else {
+      window.ChannelIO?.("resetPage");
+    }
+  }, [pathname, isDayNammeFocusedPage]);
+
+  useEffect(() => {
     return () => {
       if (window.ChannelIO) {
         window.ChannelIO("shutdown");
