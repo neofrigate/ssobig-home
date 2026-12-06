@@ -32,7 +32,7 @@ function saveHiddenToday() {
 
 export default function StaffRecruitPopup() {
   const [isOpen, setIsOpen] = useState(false);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const applyButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -48,8 +48,9 @@ export default function StaffRecruitPopup() {
     }
   }, []);
 
-  const close = useCallback((label: "apply" | "close") => {
-    saveHiddenToday();
+  // 닫기·바깥 클릭·Esc는 이번만 닫는다. "오늘 하루 보지 않기"와 "지원하기"만 오늘 숨김을 저장한다.
+  const close = useCallback((label: "apply" | "close" | "hide_today") => {
+    if (label !== "close") saveHiddenToday();
     trackEvent({
       action: "click",
       category: "staff_recruit_popup",
@@ -86,16 +87,20 @@ export default function StaffRecruitPopup() {
         return;
       }
       if (e.key === "Tab") {
-        const first = closeButtonRef.current;
-        const last = applyButtonRef.current;
-        if (!first || !last) return;
-        const active = document.activeElement;
+        const buttons = Array.from(
+          dialogRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? []
+        );
+        if (buttons.length === 0) return;
+        const index = buttons.indexOf(
+          document.activeElement as HTMLButtonElement
+        );
+        const step = e.shiftKey ? -1 : 1;
+        const next =
+          index === -1
+            ? 0
+            : (index + step + buttons.length) % buttons.length;
         e.preventDefault();
-        if (e.shiftKey) {
-          (active === first ? last : first).focus();
-        } else {
-          (active === last ? first : last).focus();
-        }
+        buttons[next].focus();
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -119,6 +124,7 @@ export default function StaffRecruitPopup() {
       />
 
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="일일남매 스태프 모집"
@@ -137,9 +143,8 @@ export default function StaffRecruitPopup() {
           </div>
         </div>
 
-        <div className="flex shrink-0 gap-2 p-3">
+        <div className="flex shrink-0 gap-2 px-3 pt-3">
           <button
-            ref={closeButtonRef}
             type="button"
             onClick={() => close("close")}
             className="h-12 flex-1 rounded-xl bg-gray-100 text-base font-semibold text-gray-700 transition-colors hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
@@ -155,20 +160,28 @@ export default function StaffRecruitPopup() {
             지원하기
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => close("hide_today")}
+          className="h-11 shrink-0 text-sm text-gray-500 underline underline-offset-2 transition-colors hover:text-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gray-900"
+        >
+          오늘 하루 보지 않기
+        </button>
       </div>
 
       <style jsx>{`
-        /* 버튼 영역(48px 버튼 + 상하 12px 패딩) 72px + 화면 상하 여백 40px */
+        /* 버튼 영역(위 여백 12px + 버튼 48px + 오늘 하루 보지 않기 44px) 104px + 화면 상하 여백 40px */
         .staff-popup-card {
           width: min(
             420px,
             calc(100vw - 40px),
-            max(260px, calc((100vh - 112px) * 0.75))
+            max(260px, calc((100vh - 144px) * 0.75))
           );
           width: min(
             420px,
             calc(100vw - 40px),
-            max(260px, calc((100dvh - 112px) * 0.75))
+            max(260px, calc((100dvh - 144px) * 0.75))
           );
           max-height: calc(100vh - 40px);
           max-height: calc(100dvh - 40px);
