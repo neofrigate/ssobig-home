@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { useState, useEffect, useMemo } from "react";
 import LoveBuddiesApplyFlow from "@/components/day-nammae/apply/LoveBuddiesApplyFlow";
+import StaffRecruitPopup from "@/components/StaffRecruitPopup";
 import { getDayNammeCouponSuffixFromSearchParam } from "@/features/day-nammae/coupon";
 import { useDayNammeSchedule } from "@/features/day-nammae/useDayNammeSchedule";
 import { isDefaultDayNammeAgeRange } from "@/features/day-nammae/age";
@@ -722,6 +723,8 @@ const ElevenNammePage = () => {
             />
           </div>
         )}
+
+        <StaffRecruitPopup />
       </div>
     </>
   );

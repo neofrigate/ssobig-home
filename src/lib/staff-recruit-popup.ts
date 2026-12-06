@@ -1,4 +1,4 @@
-// 홈 "일일남매 스태프 모집" 팝업 설정과 표시 판단 로직.
+// 오프라인 페이지(/offline, /offline/11namme) "일일남매 스태프 모집" 팝업 설정과 표시 판단 로직.
 // React/Next 의존 없이 테스트(node --experimental-strip-types)에서 바로 불러 쓴다.
 
 export const STAFF_RECRUIT_POPUP_CONFIG = {

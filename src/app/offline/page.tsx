@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Footer from "../../components/Footer";
+import StaffRecruitPopup from "../../components/StaffRecruitPopup";
 
 interface OfflineCardProps {
   title: string;
@@ -297,6 +298,7 @@ export default function OfflinePage() {
       </section>
 
       <Footer />
+      <StaffRecruitPopup />
     </div>
   );
 }

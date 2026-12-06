@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import Footer from "../components/Footer";
-import StaffRecruitPopup from "../components/StaffRecruitPopup";
 
 const bestcutImages = [
   "DSC00476.webp",
@@ -272,7 +271,6 @@ export default function Home() {
       </section>
 
       <Footer mode="light" />
-      <StaffRecruitPopup />
     </div>
   );
 }
