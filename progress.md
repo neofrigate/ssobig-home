@@ -9,7 +9,7 @@
 
 - **현재 브랜치**: `main`
 - **워킹 트리**: `progress.md` 수정 1건
-- **마지막 업데이트**: 2026-11-29
+- **마지막 업데이트**: 2026-12-06
 
 ---
 
@@ -17,6 +17,7 @@
 
 | 날짜 | 브랜치 | 작업 내용 | 상태 |
 |------|--------|----------|------|
+| 2026-12-05 | claude/lucid-noyce-e91432 | 홈(`/`)에 "일일남매 스태프 모집" 팝업 추가: `src/components/StaffRecruitPopup.tsx`(포스터 + 닫기/지원하기, 지원하기는 채널톡 `openChat`에 지원 양식 미리 채움, "오늘 하루 보지 않기"(12/6 추가)나 지원하기를 누르면 한국 날짜 기준 그날 하루 숨김, 닫기·바깥 클릭·Esc는 이번만 닫음, 열려 있는 동안 채널톡 버튼 숨김), 설정·판단 로직 `src/lib/staff-recruit-popup.ts`(`enabled`, 종료 시각 `endAt` 2026-12-31 23:59 KST로 확정), 포스터 `public/images/popup/day-nammae-staff-recruit.png`. 테스트 89·lint·tsc·build 통과, 로컬에서 데스크톱·모바일 화면 확인 | PR #145 |
 | 2026-11-29 | refactor/r3-apply-flow-2026-11-29 | R3: 일일남매 신청 화면 `LoveBuddiesApplyFlow.tsx` 3,809줄→999줄. `apply/lib/` 10개(타입·상수·분석·단계·사진·인앱·제출·쿠폰 등), `apply/hooks/` 6개, 모달 2개·완료 화면·추천코드 렌더 함수 분리. 최상위 선언 116개 글자 그대로, hook 호출 순서 43개 동일, 테스트 78·lint·tsc·build·브라우저 E2E(referral 3종) 통과 | PR #142 머지·운영 배포 |
 | 2026-11-29 | refactor/r4-playroom-2026-11-29 | R4: 플레이룸 대형 파일 5개 분해. 리뷰 폼 1,706→652, 플레이테스트 신청 1,401→575, 작품 상세 page 1,401→421, 플레이룸 메인 1,172→416, 마케팅 신청 1,121→515줄. 각 폴더 `_lib/`·`_components/`로 최상위 선언 181개 글자 그대로 이동(메인 컴포넌트 본문 무변경). 테스트 78·lint·tsc·build 통과, 기준/새 빌드 50개 상태 HTML 동일 | PR #143 머지·운영 배포 |
 | 2026-11-29 | refactor/r5-legacy-2026-11-29 | R5: legacy 페이지 8개 삭제(game-orb 데모데이·리얼지니어스·데블스플랜, love-buddies detail·detail2·day_nammae, 소셜링 허브·러브버디즈, 미사용 `FAQ.tsx` 포함 약 4,770줄). 근거: Sentry 최근 90일 pageload 0건·내부 링크 없음. 지운 URL은 현 페이지로 307 리다이렉트. 운영 404였던 `/socialing/love-buddies`·`/brand/love_buddies`를 `/offline/11namme`로 연결. GlobalNav·EventPopup 옛 game-orb 경로 참조 정리. 남김: `/legacy/socialing/game-orb`(+event, 광고 유입). 테스트 78·lint·tsc·build·로컬 리다이렉트 확인 | 로컬 커밋(미푸시) |
