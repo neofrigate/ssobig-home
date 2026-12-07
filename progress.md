@@ -9,7 +9,7 @@
 
 - **현재 브랜치**: `main`
 - **워킹 트리**: `progress.md` 수정 1건
-- **마지막 업데이트**: 2026-12-06
+- **마지막 업데이트**: 2026-12-07
 
 ---
 
@@ -17,6 +17,7 @@
 
 | 날짜 | 브랜치 | 작업 내용 | 상태 |
 |------|--------|----------|------|
+| 2026-12-07 | claude/dreamy-morse-70b67e | Sentry SSOBIG-HOME-7(Hydration Error) 원인 수정. 리플레이의 hydration 전후 DOM을 비교해 원인 2개 확인: ① 없는 주소는 운영(Vercel)에서 정적 `_not-found.html`(nav light)이 나가는데 브라우저는 실제 주소(`/offline/*` 등)로 nav를 overlay로 그림 ② `/offline/11namme/apply` 문서가 뜬 상태에서 hydration 때 주소가 `/offline/11namme`라 숨겨야 할 nav를 그림(주소가 바뀐 계기는 미확정). `Sidebar`·`GlobalNav`가 주소창(`usePathname`) 대신 렌더된 라우트 트리로 경로를 구하도록 `src/hooks/useRoutePathname.ts`·`src/lib/route-pathname.ts` 추가. 테스트 94·lint·tsc·build 통과, 로컬 프로덕션 빌드+정적 404 흉내 프록시에서 수정 전 React #418 재현·수정 후 0건 확인. 남은 것: 데스크톱 `/offline/11namme` 2건·`/offline/mafia` 1건은 브라우저 확장(사전 확장 DOM 주입 등) 추정으로 미수정 | 로컬 커밋(미푸시) |
 | 2026-12-06 | claude/staff-popup-offline | 스태프 모집 팝업 노출 위치 변경: 홈(`/`)에서 빼고 `/offline`, `/offline/11namme` 두 페이지에서 뜨게 함(`/offline/11namme/apply` 등 하위 페이지는 제외). 테스트 89·lint·tsc·build 통과, 로컬 모바일 화면 확인 | 로컬 커밋(미푸시) |
 | 2026-12-05 | claude/lucid-noyce-e91432 | 홈(`/`)에 "일일남매 스태프 모집" 팝업 추가: `src/components/StaffRecruitPopup.tsx`(포스터 + 닫기/지원하기, 지원하기는 채널톡 `openChat`에 지원 양식 미리 채움, "오늘 하루 보지 않기"(12/6 추가)나 지원하기를 누르면 한국 날짜 기준 그날 하루 숨김, 닫기·바깥 클릭·Esc는 이번만 닫음, 열려 있는 동안 채널톡 버튼 숨김), 설정·판단 로직 `src/lib/staff-recruit-popup.ts`(`enabled`, 종료 시각 `endAt` 2026-12-31 23:59 KST로 확정), 포스터 `public/images/popup/day-nammae-staff-recruit.png`. 테스트 89·lint·tsc·build 통과, 로컬에서 데스크톱·모바일 화면 확인 | PR #145 머지·운영 배포 |
 | 2026-11-29 | refactor/r3-apply-flow-2026-11-29 | R3: 일일남매 신청 화면 `LoveBuddiesApplyFlow.tsx` 3,809줄→999줄. `apply/lib/` 10개(타입·상수·분석·단계·사진·인앱·제출·쿠폰 등), `apply/hooks/` 6개, 모달 2개·완료 화면·추천코드 렌더 함수 분리. 최상위 선언 116개 글자 그대로, hook 호출 순서 43개 동일, 테스트 78·lint·tsc·build·브라우저 E2E(referral 3종) 통과 | PR #142 머지·운영 배포 |

@@ -5,14 +5,14 @@ import Image from "next/image";
 import LinkWithUtm from "./LinkWithUtm";
 import { FOOTER_COPY, NAV_COPY, useSiteLocale } from "@/utils/siteLocale";
 import GlobalNav from "./GlobalNav";
-import { usePathname } from "next/navigation";
+import useRoutePathname from "@/hooks/useRoutePathname";
 
 const Sidebar: React.FC = () => {
   const [locale] = useSiteLocale();
   const copy = NAV_COPY[locale];
   const [isOpen, setIsOpen] = useState(false);
   const [platform, setPlatform] = useState<"ios" | "android" | "other">("other");
-  const pathname = usePathname() ?? "/";
+  const pathname = useRoutePathname();
 
   useEffect(() => {
     const ua = navigator.userAgent;

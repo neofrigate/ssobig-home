@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import useRoutePathname from "@/hooks/useRoutePathname";
 import Link from "next/link";
 import Image from "next/image";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -33,7 +33,7 @@ type GlobalNavProps = {
 };
 
 const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
-  const pathname = usePathname() ?? "/";
+  const pathname = useRoutePathname();
 
   // 플레이룸 페이지 체크 (실제 컨텐츠 페이지 - 화이트 배경 고정)
   const isPlayroomPage =
