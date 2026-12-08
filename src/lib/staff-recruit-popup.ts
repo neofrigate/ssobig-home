@@ -2,7 +2,8 @@
 // React/Next 의존 없이 테스트(node --experimental-strip-types)에서 바로 불러 쓴다.
 
 export const STAFF_RECRUIT_POPUP_CONFIG = {
-  enabled: true,
+  // 2026-12-08 지원자가 충분히 모여 모집 광고를 내림(수린님 지시). 다시 띄우려면 true로 바꾼다.
+  enabled: false,
   // 이 시각이 지나면 팝업을 띄우지 않는다. null이면 무기한.
   endAt: "2026-12-31T23:59:59+09:00" as string | null,
   imageSrc: "/images/popup/day-nammae-staff-recruit.png",
