@@ -44,8 +44,8 @@ test("endAt이 null이면 무기한 활성", () => {
   );
 });
 
-test("기본 설정은 2026-12-31 KST까지 활성", () => {
-  assert.equal(isStaffRecruitPopupActive(new Date("2026-12-05T00:00:00Z")), true);
+test("기본 설정은 모집 종료로 꺼져 있다(2026-12-08)", () => {
+  assert.equal(isStaffRecruitPopupActive(new Date("2026-12-08T00:00:00Z")), false);
   assert.equal(isStaffRecruitPopupActive(new Date("2027-01-01T00:00:00Z")), false);
 });
 
