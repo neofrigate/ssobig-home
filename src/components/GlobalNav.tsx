@@ -52,8 +52,9 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
   const isHomePage = pathname === "/";
   // 작가 안내 페이지 (화이트 배경 고정)
   const isCreatorPage = pathname === "/creator" || pathname.startsWith("/creator/");
-  // 프로젝트 페이지 (화이트 배경 고정)
-  const isProjectPage = pathname.startsWith("/project");
+  // 프로젝트·협업 문의 페이지 (화이트 배경 고정)
+  const isProjectPage =
+    pathname.startsWith("/project") || pathname.startsWith("/contact");
   // 디자인 시스템 페이지 (다크 배경 고정)
   const isDesignSystemPage = pathname === "/design-system";
   // 플레이룸 폼 페이지 (다크 배경 고정)
