@@ -57,5 +57,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       priority: 0.7,
     },
+    {
+      url: "https://www.ssobig.com/contact",
+      lastModified: new Date(),
+      priority: 0.6,
+    },
   ];
 }
