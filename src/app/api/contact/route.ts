@@ -9,6 +9,9 @@ import {
   CONTACT_LIMITS,
 } from "@/app/contact/categories";
 
+// 협업 문의 응답 시트에 붙은 Apps Script 웹 앱. 「홈페이지 문의」 탭에 쌓고 #9bot-협업문의로 알린다
+const DEFAULT_CONTACT_SHEET_WEBHOOK_URL =
+  "https://script.google.com/macros/s/AKfycbytXBTpq9d6VHNlTaIIiiVkF3xNcQE7568UGjVDlBC2NYyHb8a79QS2VT5ZY8xaeUSH/exec";
 const PREVIEW_DIR = join(tmpdir(), "ssobig-contact-preview");
 const PREVIEW_FILE = join(PREVIEW_DIR, "contact-inquiries.jsonl");
 const SLACK_MESSAGE_PREVIEW = 300;
@@ -86,8 +89,12 @@ async function sendToSheet(url: string, inquiry: Inquiry) {
     }),
     redirect: "follow",
   });
-  if (!response.ok) {
-    throw new Error(`sheet ${response.status}`);
+  const result = (await response.json().catch(() => null)) as {
+    success?: boolean;
+    error?: string;
+  } | null;
+  if (!response.ok || !result?.success) {
+    throw new Error(`sheet ${response.status} ${result?.error ?? ""}`.trim());
   }
 }
 
@@ -167,7 +174,9 @@ export async function POST(request: Request) {
     return jsonResponse({ success: false, error: "consent_required" }, 400);
   }
 
-  const sheetUrl = process.env.CONTACT_SHEET_WEBHOOK_URL?.trim();
+  const sheetUrl =
+    process.env.CONTACT_SHEET_WEBHOOK_URL?.trim() ||
+    DEFAULT_CONTACT_SHEET_WEBHOOK_URL;
   const slackUrl = process.env.CONTACT_SLACK_WEBHOOK_URL?.trim();
 
   if (!sheetUrl && !slackUrl) {
