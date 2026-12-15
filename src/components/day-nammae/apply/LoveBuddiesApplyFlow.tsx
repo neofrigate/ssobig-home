@@ -57,7 +57,8 @@ import { createInitialFormValues, INITIAL_SUBMIT_STATE } from "./lib/constants";
 import { WaitlistConfirmModal } from "./WaitlistConfirmModal";
 import { ApplicationBlockedModal } from "./ApplicationBlockedModal";
 import { getInAppBrowserLabel } from "./lib/in-app-browser";
-import { formatPhoneNumber } from "./lib/format";
+import { phoneError } from "@/features/day-nammae/phone";
+import PhoneConfirmation from "./PhoneConfirmation";
 import {
   getCouponTargetScheduleIds,
   getCouponTargetScheduleLabel,
@@ -96,6 +97,7 @@ export default function LoveBuddiesApplyFlow({
       : "";
   const shouldShowCouponChoiceStep = Boolean(initialCouponCodeSuffix);
   const initialFormValues = createInitialFormValues(initialCouponCodeSuffix);
+  const [phoneDraft, setPhoneDraft] = useState<string | null>(null);
   const [formValues, setFormValues] = useState(initialFormValues);
   const [referralCode, setReferralCode] = useState("");
   const [hasReferralCode, setHasReferralCode] = useState(false);
@@ -419,6 +421,7 @@ export default function LoveBuddiesApplyFlow({
     flowOpenTrackedRef.current = false;
     lastStepViewSignatureRef.current = "";
     setSubmitState(INITIAL_SUBMIT_STATE);
+    setPhoneDraft(null);
     setCurrentStepIndex(0);
     setFormValues(initialFormValues);
     setAgreements([false, false, false]);
@@ -434,19 +437,23 @@ export default function LoveBuddiesApplyFlow({
     setConfirmedWaitlistSchedule("");
   };
 
+  const handlePhoneChange = (phone: string) => {
+    setFormValues((current) => ({ ...current, phone }));
+    setPhoneDraft(null);
+    setFormError("");
+  };
+
   const handleValueChange =
     (
       field:
         | "name"
         | "birthYear"
         | "height"
-        | "phone"
         | "traits"
         | "acquisitionChannelOther"
     ) =>
     (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       let nextValue = event.target.value;
-      if (field === "phone") nextValue = formatPhoneNumber(nextValue);
       if (field === "height") nextValue = nextValue.replace(/\D/g, "").slice(0, 3);
       setFormValues((current) => ({ ...current, [field]: nextValue }));
       setFormError("");
@@ -615,7 +622,7 @@ export default function LoveBuddiesApplyFlow({
       case "waitlist_contact":
         return (
           formValues.name.trim() !== "" &&
-          formValues.phone.replace(/\D/g, "").length === 11
+          !phoneError(formValues.phone)
         );
       case "coupon_choice":
         return formValues.hasCoupon !== null;
@@ -645,7 +652,7 @@ export default function LoveBuddiesApplyFlow({
           formValues.birthYear !== "" &&
           isSelectedBirthYearAllowed &&
           formValues.height.trim() !== "" &&
-          formValues.phone.replace(/\D/g, "").length === 11 &&
+          !phoneError(formValues.phone) &&
           formValues.traits.trim() !== "" &&
           formValues.acquisitionChannel !== "" &&
           (formValues.acquisitionChannel !== "기타" ||
@@ -658,7 +665,8 @@ export default function LoveBuddiesApplyFlow({
       case "marketing":
         return agreements[1];
       case "notice":
-        return agreements[2];
+        return agreements[2] && phoneDraft === null && !phoneError(formValues.phone) &&
+          (!hasReferralCode || referralValid);
       default:
         return false;
     }
@@ -722,6 +730,7 @@ export default function LoveBuddiesApplyFlow({
   });
 
   const handleBack = () => {
+    setPhoneDraft(null);
     if (currentStepIndex === 0) {
       closeFlow();
       return;
@@ -784,6 +793,7 @@ export default function LoveBuddiesApplyFlow({
       }
       isSubmitting={submitState.status === "submitting"}
       isLastStep={isLastStep}
+      confirmPhone={currentStepKey === "notice"}
       onNext={handleNext}
       onBack={handleBack}
     >
@@ -917,6 +927,7 @@ export default function LoveBuddiesApplyFlow({
         <StepWaitlistContact
           formValues={formValues}
           onValueChange={handleValueChange}
+          onPhoneChange={handlePhoneChange}
           showErrors={showFieldErrors}
         />
       )}
@@ -926,6 +937,7 @@ export default function LoveBuddiesApplyFlow({
         <StepProfile
           formValues={formValues}
           onValueChange={handleValueChange}
+          onPhoneChange={handlePhoneChange}
           onAcquisitionChannelSelect={handleAcquisitionChannelSelect}
           onBirthYearSelect={handleBirthYearSelect}
           birthYears={selectedBirthYears}
@@ -973,11 +985,30 @@ export default function LoveBuddiesApplyFlow({
       )}
 
       {currentStepKey === "notice" && (
-        <StepAgreement
-          section={DAY_NAMMAE_NOTICE_SECTIONS[2]}
-          agreed={agreements[2]}
-          onAgreeChange={handleAgreementChange(2)}
-        />
+        <>
+          <StepAgreement
+            section={DAY_NAMMAE_NOTICE_SECTIONS[2]}
+            agreed={agreements[2]}
+            onAgreeChange={handleAgreementChange(2)}
+          />
+          <PhoneConfirmation
+            phone={formValues.phone}
+            draft={phoneDraft}
+            setDraft={setPhoneDraft}
+            onSave={handlePhoneChange}
+            locked={submitState.status === "submitting" || submitState.applicationSubmitted}
+          />
+          {hasReferralCode && !referralValid && phoneDraft === null && (
+            <div className="mt-3 text-sm text-amber-200">
+              <p role="status">{referralMessage}</p>
+              {referralCheck.key === referralKey && referralCheck.status === "invalid" && (
+                <button type="button" className="min-h-11 underline" onClick={() => goToStep("profile")}>
+                  추천 코드 확인하기
+                </button>
+              )}
+            </div>
+          )}
+        </>
       )}
 
       {waitlistModalSchedule && (

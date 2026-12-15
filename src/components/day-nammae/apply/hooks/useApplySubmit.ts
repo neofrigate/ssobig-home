@@ -1,3 +1,4 @@
+import { phoneError } from "@/features/day-nammae/phone";
 import {
   WAITLIST_ALERT_ALREADY_APPROVED_CODE,
 } from "@/features/day-nammae/waitlistAlertErrors";
@@ -130,7 +131,7 @@ export function useApplySubmit(params: ApplySubmitParams) {
     if (isWaitlistApplication) {
       if (
         !formValues.name.trim() ||
-        formValues.phone.replace(/\D/g, "").length !== 11
+        phoneError(formValues.phone)
       ) {
         return "waitlist_contact";
       }
@@ -160,7 +161,7 @@ export function useApplySubmit(params: ApplySubmitParams) {
       !formValues.birthYear ||
       !isSelectedBirthYearAllowed ||
       !formValues.height.trim() ||
-      formValues.phone.replace(/\D/g, "").length !== 11 ||
+      phoneError(formValues.phone) ||
       !formValues.traits.trim() ||
       !formValues.acquisitionChannel ||
       (formValues.acquisitionChannel === "기타" &&

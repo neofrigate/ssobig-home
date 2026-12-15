@@ -1,3 +1,4 @@
+import * as phoneUtils from "../src/features/day-nammae/phone.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
@@ -39,11 +40,12 @@ function loadRouteModule(imports, globals) {
   return load(ROUTE_URL);
 }
 
-async function submitWithEdgeResponse(status, body) {
+async function submitWithEdgeResponse(status, body, fields = {}) {
   const captured = [];
   const logs = [];
   const scope = { setTag() {}, setContext() {}, setFingerprint() {}, setExtra() {} };
   const imports = {
+    "@/features/day-nammae/phone": phoneUtils,
     "@/features/day-nammae/waitlistAlertErrors": errors,
     "@/features/day-nammae/applicationCutoff": cutoff,
     "@/lib/day-nammae-application-integrity": integrity,
@@ -62,7 +64,7 @@ async function submitWithEdgeResponse(status, body) {
   const form = new FormData();
   for (const [key, value] of Object.entries({
     gender: "여성", schedule: "10/24 (토) 15:00", name: "테스트", phone: "01000000000",
-    applicationMode: "waitlist_alert", client_request_id: "test-waitlist-approved",
+    applicationMode: "waitlist_alert", client_request_id: "test-waitlist-approved", ...fields,
   })) form.set(key, value);
   const response = await route.POST(new Request("http://localhost/api/offline/day-nammae/apply", { method: "POST", body: form }));
   return { response, body: await response.json(), captured, logs };
@@ -124,4 +126,16 @@ test("client preserves the approved refusal code and server guidance", () => {
   });
   assert.equal(client.getResponseErrorCode({ code: errors.WAITLIST_ALERT_ALREADY_APPROVED_CODE }), errors.WAITLIST_ALERT_ALREADY_APPROVED_CODE);
   assert.equal(client.buildResponseFailureMessage({ userMessage: errors.WAITLIST_ALERT_ALREADY_APPROVED_MESSAGE }, null), errors.WAITLIST_ALERT_ALREADY_APPROVED_MESSAGE);
+});
+
+test("invalid phones stop both types of application before reaching the backend", async () => {
+  for (const applicationMode of ["normal", "waitlist_alert"]) {
+    for (const phone of ["", "019-1234-5678", "010123456789"]) {
+      const result = await submitWithEdgeResponse(200, { success: true }, { applicationMode, phone });
+      assert.equal(result.response.status, 400);
+      assert.equal(result.body.errorCode, "INVALID_PHONE");
+      assert.equal(result.body.applicationSubmitted, false);
+      assert.equal(result.captured.length, 0);
+    }
+  }
 });

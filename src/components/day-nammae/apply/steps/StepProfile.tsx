@@ -1,3 +1,4 @@
+import PhoneInput from "../PhoneInput";
 import { ChangeEvent } from "react";
 import { getDefaultDayNammeBirthYears } from "@/features/day-nammae/age";
 import { DayNammeFormValues } from "@/features/day-nammae/types";
@@ -18,7 +19,6 @@ interface StepProfileProps {
       | "name"
       | "birthYear"
       | "height"
-      | "phone"
       | "traits"
       | "acquisitionChannelOther"
   ) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
@@ -26,6 +26,7 @@ interface StepProfileProps {
   onBirthYearSelect: (year: string) => void;
   birthYears?: string[];
   ageRangeLabel?: string;
+  onPhoneChange: (phone: string) => void;
   showErrors?: boolean;
 }
 
@@ -38,6 +39,7 @@ function inputClass(hasError: boolean) {
 export default function StepProfile({
   formValues,
   onValueChange,
+  onPhoneChange,
   onAcquisitionChannelSelect,
   onBirthYearSelect,
   birthYears = getDefaultDayNammeBirthYears(),
@@ -49,7 +51,6 @@ export default function StepProfile({
         name: !formValues.name.trim(),
         birthYear: !formValues.birthYear,
         height: !formValues.height.trim(),
-        phone: formValues.phone.replace(/\D/g, "").length !== 11,
         traits: !formValues.traits.trim(),
         acquisitionChannel: !formValues.acquisitionChannel,
         acquisitionChannelOther:
@@ -60,7 +61,6 @@ export default function StepProfile({
         name: false,
         birthYear: false,
         height: false,
-        phone: false,
         traits: false,
         acquisitionChannel: false,
         acquisitionChannelOther: false,
@@ -140,22 +140,14 @@ export default function StepProfile({
 
       <div>
         <div className="text-sm font-semibold text-white/80">전화번호</div>
-        <input
-          value={formValues.phone}
-          onChange={onValueChange("phone")}
-          inputMode="tel"
-          placeholder="010-0000-0000"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          enterKeyHint="next"
+        <PhoneInput
           name="day_nammae_phone"
-          className={inputClass(errors.phone)}
+          value={formValues.phone}
+          onChange={onPhoneChange}
+          enterKeyHint="next"
+          showErrors={showErrors}
         />
-        {errors.phone && (
-          <p className="mt-1 text-xs text-red-400">전화번호 11자리를 입력해주세요.</p>
-        )}
+        <p className="mt-2 text-xs text-white/70">참가 안내를 받을 휴대폰 번호를 입력해 주세요.</p>
       </div>
 
       <div>

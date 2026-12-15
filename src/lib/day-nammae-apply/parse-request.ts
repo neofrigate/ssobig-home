@@ -1,3 +1,4 @@
+import { formatPhoneNumber, phoneError } from "@/features/day-nammae/phone";
 import { NextResponse } from "next/server";
 import {
   getApplicationMode,
@@ -45,7 +46,7 @@ export async function parseSubmitRequest(
     getOptionalString(formData, "staffScheduleId") ||
     getOptionalString(formData, "staff_schedule_id");
   const name = getRequiredString(formData, "name");
-  const phone = getRequiredString(formData, "phone");
+  const phone = formatPhoneNumber(getOptionalString(formData, "phone"));
   const applicationMode = getApplicationMode(formData);
   state.clientRequestId = getOptionalString(formData, "client_request_id");
   const clientRequestId = state.clientRequestId;
@@ -66,6 +67,23 @@ export async function parseSubmitRequest(
           status: 400,
           headers: buildResponseHeaders(requestId, clientRequestId),
         },
+      ),
+    };
+  }
+  const phoneMessage = phoneError(phone);
+  if (phoneMessage) {
+    return {
+      response: NextResponse.json(
+        {
+          success: false,
+          applicationSubmitted: false,
+          errorCode: "INVALID_PHONE",
+          requestId,
+          clientRequestId,
+          userMessage: phoneMessage,
+          retryable: false,
+        },
+        { status: 400, headers: buildResponseHeaders(requestId, clientRequestId) },
       ),
     };
   }

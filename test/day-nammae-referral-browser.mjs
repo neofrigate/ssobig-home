@@ -211,7 +211,27 @@ try {
   await page
     .getByRole("button", { name: "위 내용을 확인했으며 동의합니다" })
     .click();
-  await page.getByRole("button", { name: "신청 완료", exact: true }).click();
+  const submit = page.getByRole("button", { name: "확인하고 신청 완료" });
+  const edit = page.getByRole("button", { name: "번호 수정" });
+  const draft = page.locator("[name=day_nammae_phone_edit]");
+  const save = page.getByRole("button", { name: "수정 완료" });
+  await edit.click();
+  assert.ok(await submit.isDisabled());
+  await draft.fill("010000000012");
+  assert.equal(await draft.inputValue(), "010-0000-00012");
+  assert.ok(await save.isDisabled());
+  await page.getByRole("button", { name: "취소", exact: true }).click();
+  await edit.click();
+  assert.equal(await draft.inputValue(), "010-0000-0001");
+  await draft.fill("+82 10 0000 0002");
+  assert.equal(await draft.inputValue(), "010-0000-0002");
+  await save.click();
+  assert.ok(await submit.isDisabled());
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].some(
+    button => button.textContent === "확인하고 신청 완료" && !button.disabled
+  ));
+  assert.equal(submissions.length, 0);
+  await page.getByRole("button", { name: "확인하고 신청 완료", exact: true }).click();
   await page
     .getByText("입력한 내용과 사진은 이 화면에 유지됩니다.", { exact: false })
     .waitFor();
@@ -220,7 +240,7 @@ try {
   const requestId = (body) =>
     body.match(/name="client_request_id"\r\n\r\n([^\r]+)/)?.[1];
   assert.ok(requestId(submissions[0]));
-  await page.getByRole("button", { name: "신청 완료", exact: true }).click();
+  await page.getByRole("button", { name: "확인하고 신청 완료", exact: true }).click();
   await page
     .getByText("입력한 내용과 사진은 이 화면에 유지됩니다.", { exact: false })
     .waitFor();
@@ -231,11 +251,12 @@ try {
       (body) =>
         body.includes('name="referralRequested"\r\n\r\ntrue') &&
         body.includes('name="referralCode"\r\n\r\nSELF01') &&
+        body.includes('name="phone"\r\n\r\n010-0000-0002') &&
         body.includes('filename="test.png"'),
     ),
   );
   submitMode = "referral-rejected";
-  await page.getByRole("button", { name: "신청 완료", exact: true }).click();
+  await page.getByRole("button", { name: "확인하고 신청 완료", exact: true }).click();
   await waitMessage("최초 1회");
   assert.equal(
     await page.locator("[name=day_nammae_name]").inputValue(),
@@ -255,7 +276,7 @@ try {
   await waitMessage("사용이 가능합니다");
   for (let i = 0; i < 4; i++) await next();
   submitMode = "closed";
-  await page.getByRole("button", { name: "신청 완료", exact: true }).click();
+  await page.getByRole("button", { name: "확인하고 신청 완료", exact: true }).click();
   await page.getByRole("dialog").waitFor();
   assert.ok((await page.getByRole("dialog").innerText()).includes("다른 일정"));
   await page.goto(`${base}/offline/11namme/apply?coupon=ABCDEFGH`);
