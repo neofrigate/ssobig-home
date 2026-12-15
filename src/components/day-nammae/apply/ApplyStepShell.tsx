@@ -11,6 +11,7 @@ interface ApplyStepShellProps {
   canProceed: boolean;
   isSubmitting?: boolean;
   isLastStep?: boolean;
+  confirmPhone?: boolean;
   hideNav?: boolean;
   onNext: () => void;
   onBack: () => void;
@@ -26,6 +27,7 @@ export default function ApplyStepShell({
   canProceed,
   isSubmitting,
   isLastStep,
+  confirmPhone,
   hideNav,
   onNext,
   onBack,
@@ -33,33 +35,72 @@ export default function ApplyStepShell({
 }: ApplyStepShellProps) {
   const progressPercent = (currentStep / totalSteps) * 100;
   const isPageMode = mode === "page";
-  const shouldFixNav = isPageMode && !hideNav;
+  // Keep the final button below the number, even on short screens.
+  const shouldFixNav = isPageMode && !hideNav && !confirmPhone;
   const shellClassName =
     mode === "modal"
       ? "relative flex w-full max-w-[560px] flex-col overflow-hidden rounded-[32px] bg-black md:max-h-[90vh]"
       : "relative flex min-h-screen w-full flex-col overflow-x-hidden bg-[#12090f]";
   const scrollAreaClassName =
     mode === "modal"
-      ? `relative z-10 flex-1 overflow-y-auto pb-24 ${
+      ? `relative z-10 flex-1 overflow-y-auto ${confirmPhone ? "pb-6" : "pb-24"} ${
           hideNav ? "flex flex-col justify-center" : ""
         }`
       : `relative z-10 flex-1 ${hideNav ? "flex flex-col justify-center" : ""}`;
   const navClassName =
-    mode === "modal"
+    mode === "modal" && !confirmPhone
       ? "relative z-20 shrink-0 px-5 pb-8 pt-4 bg-gradient-to-t from-black/90 via-black/60 to-transparent"
       : shouldFixNav
         ? "fixed inset-x-0 bottom-0 z-30 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-5 bg-gradient-to-t from-[#12090f] via-[#12090f]/96 to-transparent"
-        : "relative z-20 mt-6 px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-4";
+        : "relative z-20 px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)]";
   const headerClassName =
     mode === "modal"
       ? "relative z-20 shrink-0"
       : "relative z-20 shrink-0";
   const contentClassName =
     mode === "modal"
-      ? "mx-auto w-full max-w-[520px] px-5 pt-4"
+      ? `mx-auto w-full max-w-[520px] px-5 pt-4 ${confirmPhone ? "pb-5" : ""}`
       : `mx-auto w-full max-w-[520px] px-5 pt-4 ${
           shouldFixNav ? "pb-28" : "pb-6"
         }`;
+
+  const nextLabel = confirmPhone ? "확인하고 신청 완료" : isLastStep ? "신청 완료" : "다음";
+
+  const navigation = !hideNav && (
+    <div className={navClassName}>
+      <div className="mx-auto flex max-w-[520px] items-center gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-white [touch-action:manipulation]"
+          aria-label="이전 단계"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+        </button>
+        <button
+          type="button"
+          disabled={!canProceed || isSubmitting}
+          onClick={onNext}
+          className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#FF6B9F] text-base font-bold text-white disabled:bg-[#FF6B9F]/40 disabled:text-white/50 [touch-action:manipulation]"
+        >
+          {isSubmitting ? "제출하는 중..." : nextLabel}
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <div className={shellClassName}>
@@ -118,46 +159,10 @@ export default function ApplyStepShell({
         <div className={contentClassName}>
           {children}
         </div>
+        {confirmPhone && navigation}
       </div>
 
-      {/* Fixed bottom navigation */}
-      {!hideNav && <div className={navClassName}>
-        <div className="mx-auto flex max-w-[520px] items-center gap-3">
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-white [touch-action:manipulation]"
-            aria-label="이전 단계"
-          >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-          <button
-            type="button"
-            disabled={!canProceed || isSubmitting}
-            onClick={onNext}
-            className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#FF6B9F] text-base font-bold text-white disabled:bg-[#FF6B9F]/40 disabled:text-white/50 [touch-action:manipulation]"
-          >
-            {isSubmitting
-              ? "제출하는 중..."
-              : isLastStep
-                ? "신청 완료"
-                : "다음"}
-          </button>
-        </div>
-      </div>}
+      {!confirmPhone && navigation}
     </div>
   );
 }

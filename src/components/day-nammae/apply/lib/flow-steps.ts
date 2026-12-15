@@ -1,3 +1,4 @@
+import { phoneError } from "@/features/day-nammae/phone";
 import { DayNammeFormValues } from "@/features/day-nammae/types";
 import type { InvalidFieldTarget, FlowStepKey } from "./types";
 
@@ -70,10 +71,11 @@ export function getFirstProfileInvalidField(
     };
   }
 
-  if (formValues.phone.replace(/\D/g, "").length !== 11) {
+  const phoneMessage = phoneError(formValues.phone);
+  if (phoneMessage) {
     return {
       selector: '[name="day_nammae_phone"]',
-      message: "전화번호 11자리를 입력해주세요.",
+      message: phoneMessage,
     };
   }
 
@@ -114,10 +116,11 @@ export function getFirstWaitlistContactInvalidField(
     };
   }
 
-  if (formValues.phone.replace(/\D/g, "").length !== 11) {
+  const phoneMessage = phoneError(formValues.phone);
+  if (phoneMessage) {
     return {
       selector: '[name="day_nammae_waitlist_phone"]',
-      message: "전화번호 11자리를 입력해주세요.",
+      message: phoneMessage,
     };
   }
 

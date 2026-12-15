@@ -1,11 +1,13 @@
+import PhoneInput from "../PhoneInput";
 import { ChangeEvent } from "react";
 import { DayNammeFormValues } from "@/features/day-nammae/types";
 
 interface StepWaitlistContactProps {
   formValues: DayNammeFormValues;
   onValueChange: (
-    field: "name" | "phone"
+    field: "name"
   ) => (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onPhoneChange: (phone: string) => void;
   showErrors?: boolean;
 }
 
@@ -18,14 +20,14 @@ function inputClass(hasError: boolean) {
 export default function StepWaitlistContact({
   formValues,
   onValueChange,
+  onPhoneChange,
   showErrors,
 }: StepWaitlistContactProps) {
   const errors = showErrors
     ? {
         name: !formValues.name.trim(),
-        phone: formValues.phone.replace(/\D/g, "").length !== 11,
       }
-    : { name: false, phone: false };
+    : { name: false };
 
   return (
     <div className="space-y-5 rounded-2xl border border-[#2c2024] bg-[#1b1416] p-4">
@@ -55,22 +57,13 @@ export default function StepWaitlistContact({
 
       <div>
         <div className="text-sm font-semibold text-white/80">전화번호</div>
-        <input
-          value={formValues.phone}
-          onChange={onValueChange("phone")}
-          inputMode="tel"
-          placeholder="010-0000-0000"
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          enterKeyHint="done"
+        <PhoneInput
           name="day_nammae_waitlist_phone"
-          className={inputClass(errors.phone)}
+          value={formValues.phone}
+          onChange={onPhoneChange}
+          enterKeyHint="done"
+          showErrors={showErrors}
         />
-        {errors.phone && (
-          <p className="mt-1 text-xs text-red-400">전화번호 11자리를 입력해주세요.</p>
-        )}
       </div>
     </div>
   );
