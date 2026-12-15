@@ -1,3 +1,4 @@
+import type { ScheduleItem } from "@/features/day-nammae/types";
 import { phoneError } from "@/features/day-nammae/phone";
 import {
   WAITLIST_ALERT_ALREADY_APPROVED_CODE,
@@ -50,6 +51,7 @@ type ReferralCheckState = { key: string; status: string; message: string };
 
 export interface ApplySubmitParams {
   formValues: DayNammeFormValues;
+  selectedScheduleItem: ScheduleItem | null;
   isWaitlistApplication: boolean;
   confirmedWaitlistSchedule: string;
   couponValidationStatus: CouponValidationStatus;
@@ -86,6 +88,7 @@ export interface ApplySubmitParams {
 export function useApplySubmit(params: ApplySubmitParams) {
   const {
     formValues,
+    selectedScheduleItem,
     isWaitlistApplication,
     confirmedWaitlistSchedule,
     couponValidationStatus,
@@ -449,7 +452,8 @@ export function useApplySubmit(params: ApplySubmitParams) {
       const checkout = buildCheckoutState(
         formValues.schedule,
         checkoutSource,
-        clientRequestId
+        clientRequestId,
+        selectedScheduleItem
       );
       trackApplyAnalyticsEvent("dn_checkout_ready", {
         result: "success",

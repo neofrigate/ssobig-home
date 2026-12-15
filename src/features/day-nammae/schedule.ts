@@ -13,6 +13,7 @@ interface RawScheduleItem {
   staffScheduleId?: string | null;
   staff_schedule_id?: string | null;
   scheduleDate?: string | null;
+  naverSlotIds?: Record<string, string>;
   schedule_date?: string | null;
   schedule: string;
   closeStatus?: string;
@@ -76,6 +77,7 @@ export function parseDayNammeSchedule(data: RawScheduleItem[]): ScheduleItem[] {
         scheduleDate: String(
           item.scheduleDate || item.schedule_date || ""
         ).trim(),
+        ...(item.naverSlotIds ? { naverSlotIds: item.naverSlotIds } : {}),
         date: dateStr,
         title: cleanTitle,
         fullLabel: title,
