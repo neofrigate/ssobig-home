@@ -16,6 +16,7 @@ interface PublicDayNammeSchedulesResponse {
     staffScheduleId?: string | null;
     staff_schedule_id?: string | null;
     scheduleDate?: string | null;
+    naverSlotIds?: Record<string, string>;
     schedule_date?: string | null;
     schedule: string;
     closeStatus: string;

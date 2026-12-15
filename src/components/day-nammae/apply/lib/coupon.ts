@@ -1,3 +1,5 @@
+import { bookingLink } from "@/features/day-nammae/bookingLink";
+import type { ScheduleItem } from "@/features/day-nammae/types";
 import { getDayNammeCouponApiBaseUrl } from "@/features/day-nammae/upstream";
 import { CouponUseResult, CouponValidationResult } from "@/features/day-nammae/types";
 import { buildDayNammaeMetaEventId } from "@/utils/metaPixel";
@@ -221,21 +223,6 @@ export function getScheduleDateParam(scheduleLabel: string) {
   return `${resolvedYear}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-export function appendStartDateTime(baseUrl: string, scheduleLabel: string) {
-  try {
-    const url = new URL(baseUrl);
-    const startDateTime = getScheduleDateParam(scheduleLabel);
-
-    if (startDateTime) {
-      url.searchParams.set("startDateTime", startDateTime);
-    }
-
-    return url.toString();
-  } catch {
-    return baseUrl;
-  }
-}
-
 export function getCouponDiscountRate(
   coupon?: Partial<CouponValidationResult & CouponUseResult> | null
 ) {
@@ -311,7 +298,8 @@ export function couponRequiresPayment(
 export function buildCheckoutState(
   scheduleLabel: string,
   coupon?: Partial<CouponValidationResult & CouponUseResult> | null,
-  clientRequestId = ""
+  clientRequestId = "",
+  schedule?: ScheduleItem | null,
 ): CheckoutState {
   const discountRate = getCouponDiscountRate(coupon);
   const normalLink =
@@ -344,7 +332,7 @@ export function buildCheckoutState(
   buttonLabel = `${formatPrice(finalPrice)} 구매하기`;
 
   return {
-    url: appendStartDateTime(baseUrl, scheduleLabel),
+    url: bookingLink(baseUrl, getScheduleDateParam(scheduleLabel), schedule),
     buttonLabel,
     value,
     originalPrice: BASE_PRICE,

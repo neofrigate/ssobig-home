@@ -674,6 +674,7 @@ export default function LoveBuddiesApplyFlow({
 
   const handleSubmit = useApplySubmit({
     formValues,
+    selectedScheduleItem,
     isWaitlistApplication,
     confirmedWaitlistSchedule,
     couponValidationStatus,
