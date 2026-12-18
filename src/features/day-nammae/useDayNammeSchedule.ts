@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import {
   getDayNammeFallbackSchedule,
-  getVisibleDayNammeSchedules,
   parseDayNammeSchedule,
 } from "./schedule";
+import { getVisibleDayNammeSchedules } from "./scheduleWindow";
 import { ScheduleItem } from "./types";
 import { getPublicDayNammeSchedulesUrl } from "./upstream";
 

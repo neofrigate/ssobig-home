@@ -4,10 +4,10 @@ import {
   getDayNammeBirthYearsForAgeRange,
   isBirthYearAllowedForAgeRange,
 } from "./age";
+import { getVisibleDayNammeSchedules } from "./scheduleWindow";
 import { DayNammeApplicationMode, ScheduleItem } from "./types";
 
 const DAY_NAMMAE_WAITLIST_UI_ENABLED = true;
-export const DAY_NAMMAE_PUBLIC_WINDOW_DAYS = 21;
 
 interface RawScheduleItem {
   staffScheduleId?: string | null;
@@ -100,48 +100,10 @@ export function parseDayNammeSchedule(data: RawScheduleItem[]): ScheduleItem[] {
         },
       };
     })
-    .filter((item): item is ScheduleItem => item !== null)
-    .sort((a, b) => {
-      const parseDate = (item: ScheduleItem) => {
-        const dateMatch = item.date.match(/(\d+)\/(\d+)/);
-        const timeMatch = item.title.match(/^(\d+):(\d+)/);
-        const month = dateMatch ? parseInt(dateMatch[1], 10) : 0;
-        const day = dateMatch ? parseInt(dateMatch[2], 10) : 0;
-        const hour = timeMatch ? parseInt(timeMatch[1], 10) : 0;
-        const minute = timeMatch ? parseInt(timeMatch[2], 10) : 0;
-        return month * 100000 + day * 1000 + hour * 60 + minute;
-      };
-
-      return parseDate(a) - parseDate(b);
-    });
+    .filter((item): item is ScheduleItem => item !== null);
 }
 
-function addIsoDateDays(isoDate: string, days: number) {
-  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return "";
-
-  const date = new Date(
-    Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + days)
-  );
-  return date.toISOString().slice(0, 10);
-}
-
-function getTodayKst() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const byType = Object.fromEntries(
-    parts.map((part) => [part.type, part.value])
-  );
-  return `${byType.year}-${byType.month}-${byType.day}`;
-}
-
-export function getDayNammeFallbackSchedule(
-  todayKst = getTodayKst()
-): ScheduleItem[] {
+export function getDayNammeFallbackSchedule(todayKst?: string) {
   return getVisibleDayNammeSchedules(
     parseDayNammeSchedule(DAY_NAMMAE_FALLBACK_SCHEDULE),
     todayKst
@@ -150,19 +112,6 @@ export function getDayNammeFallbackSchedule(
 
 export function getDayNammeScheduleLabel(schedule: ScheduleItem) {
   return `${schedule.date} ${schedule.title}`.trim();
-}
-
-export function getVisibleDayNammeSchedules(
-  scheduleData: ScheduleItem[],
-  todayKst = getTodayKst()
-) {
-  const windowEnd = addIsoDateDays(todayKst, DAY_NAMMAE_PUBLIC_WINDOW_DAYS);
-  if (!windowEnd) return [];
-
-  return scheduleData.filter(
-    (schedule) =>
-      schedule.scheduleDate >= todayKst && schedule.scheduleDate <= windowEnd
-  );
 }
 
 export function getDayNammeBirthYearsForSchedule(
