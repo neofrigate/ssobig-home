@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import LoveBuddiesApplyFlow from "@/components/day-nammae/apply/LoveBuddiesApplyFlow";
 import StaffRecruitPopup from "@/components/StaffRecruitPopup";
 import { getDayNammeCouponSuffixFromSearchParam } from "@/features/day-nammae/coupon";
@@ -50,22 +50,13 @@ function parseScheduleMeta(schedule: ScheduleItem) {
     return null;
   }
 
-  const now = new Date();
   const month = Number(match[1]);
   const day = Number(match[2]);
   const hour = Number(match[4]);
   const minute = Number(match[5]);
-  const year = now.getFullYear();
-  const date = new Date(year, month - 1, day, hour, minute);
-
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
 
   return {
-    date,
     dateLabel: `${month}/${day} (${match[3]})`,
-    dateKey: `${month}-${day}`,
     timeLabel: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
     titleLabel: (match[6] || "").trim(),
   };
@@ -349,25 +340,6 @@ const ElevenNammePage = () => {
     );
   };
 
-  const upcomingSchedules = useMemo(() => {
-    const today = new Date();
-    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
-    return scheduleData
-      .map((schedule) => {
-        const meta = parseScheduleMeta(schedule);
-        return meta ? { schedule, meta } : null;
-      })
-      .filter(
-        (
-          item
-        ): item is {
-          schedule: ScheduleItem;
-          meta: NonNullable<ReturnType<typeof parseScheduleMeta>>;
-        } => item !== null && item.meta.date >= start
-      );
-  }, [scheduleData]);
-
   const ScheduleSummarySection = () => {
     return (
       <div className="mt-6 space-y-5">
@@ -385,7 +357,7 @@ const ElevenNammePage = () => {
         </div>
 
         <div className="mt-4 border-t border-black/8">
-          {upcomingSchedules.map(({ schedule }, index) => (
+          {scheduleData.map((schedule, index) => (
             <div
               key={`${schedule.staffScheduleId || schedule.fullLabel}`}
               className={index > 0 ? "border-t border-black/8" : ""}
