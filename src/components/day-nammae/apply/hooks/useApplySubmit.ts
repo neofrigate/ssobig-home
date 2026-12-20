@@ -1,4 +1,5 @@
 import type { ScheduleItem } from "@/features/day-nammae/types";
+import { createSubmission, type Submission } from "@/features/day-nammae/submission";
 import { phoneError } from "@/features/day-nammae/phone";
 import {
   WAITLIST_ALERT_ALREADY_APPROVED_CODE,
@@ -36,7 +37,6 @@ import {
   getEdgeBody,
   getEdgeCouponUse,
   getResponseApplicationSubmitted,
-  parseSubmitResponse,
   buildResponseFailureMessage,
   SENTRY_TRANSPORT_SUBMIT_STAGES,
   getSentrySubmitError,
@@ -76,7 +76,7 @@ export interface ApplySubmitParams {
   totalSteps: number;
   setSubmitState: Dispatch<SetStateAction<SubmitState>>;
   selectedApplicationMode: DayNammeApplicationMode;
-  submissionIdRef: MutableRefObject<string>;
+  submissionRef: MutableRefObject<Submission | null>;
   submitState: SubmitState;
   inAppBrowserName: string;
   setReferralCheck: Dispatch<SetStateAction<ReferralCheckState>>;
@@ -113,7 +113,7 @@ export function useApplySubmit(params: ApplySubmitParams) {
     totalSteps,
     setSubmitState,
     selectedApplicationMode,
-    submissionIdRef,
+    submissionRef,
     submitState,
     inAppBrowserName,
     setReferralCheck,
@@ -181,7 +181,7 @@ export function useApplySubmit(params: ApplySubmitParams) {
   };
 
   const handleSubmit = async () => {
-    if (submittingRef.current) return;
+    if (submittingRef.current || submitState.status === "success") return;
     const wantsCoupon = !isWaitlistApplication && formValues.hasCoupon === true;
     const normalizedCouponCode = buildDayNammeCouponCode(
       normalizeDayNammeCouponCode(formValues.couponCode)
@@ -257,8 +257,14 @@ export function useApplySubmit(params: ApplySubmitParams) {
     }));
     setFormError("");
 
-    const clientRequestId = submissionIdRef.current || createClientRequestId();
-    submissionIdRef.current = clientRequestId;
+    const retry = Boolean(submissionRef.current);
+    if (!submissionRef.current) {
+      // Older webviews can still submit with the legacy ID, never with a weak proof.
+      submissionRef.current = await createSubmission().catch(() => ({
+        clientRequestId: createClientRequestId(), token: "",
+      }));
+    }
+    const { clientRequestId, token } = submissionRef.current;
     const completeRegistrationEventId = buildDayNammaeMetaEventId(
       "CompleteRegistration",
       clientRequestId
@@ -273,7 +279,7 @@ export function useApplySubmit(params: ApplySubmitParams) {
     let submitResult: unknown = null;
 
     try {
-      // A coupon retry replays the same application ID to recover its saved receipt.
+      // Keep the original ID for receipt checks and any explicit retry.
       if (!applicationSubmitted || wantsCoupon) {
         const urlSearchParams =
           typeof window !== "undefined"
@@ -332,20 +338,22 @@ export function useApplySubmit(params: ApplySubmitParams) {
         }
 
         submitStage = "client:fetch:start";
-        const response = await submitDayNammeApplyRequest({
+        const { ok, result, meta } = await submitDayNammeApplyRequest({
           requestBody,
           clientRequestId,
           inAppBrowserName,
+          token: isWaitlistApplication ? "" : token,
+          retry,
+          onRecheck: () => setSubmitState((current) => ({
+            ...current, message: "신청이 접수됐는지 확인하고 있어요",
+          })),
         });
-
-        submitStage = "client:response:received";
-        const { result, meta } = await parseSubmitResponse(response);
         submitResult = result;
         submitStage = meta.parseError
           ? "client:response:parse_error"
           : "client:response:parsed";
 
-        if (!response.ok) {
+        if (!ok) {
           submitStage = "client:response:not_ok";
           const requestId = meta.requestId;
           const userMessage = buildResponseFailureMessage(meta, formValues.photo);
@@ -383,22 +391,24 @@ export function useApplySubmit(params: ApplySubmitParams) {
 
         submitStage = "client:apply:success";
         applicationSubmitted = true;
-        trackEvent("DN_SubmitApplication", {
-          gender: formValues.gender,
-          schedule: formValues.schedule,
-          has_coupon: wantsCoupon,
-          application_mode: selectedApplicationMode,
-        });
-        trackApplyAnalyticsEvent("dn_apply_submit_success", {
-          result: "success",
-          application_submitted: "true",
-        });
-        trackDayNammaeMetaStandardEvent("CompleteRegistration", {
-          eventId: completeRegistrationEventId,
-          schedule: formValues.schedule,
-          couponApplied: wantsCoupon,
-          couponLabel: validatedCoupon?.discount_label,
-        });
+        if (!submitState.applicationSubmitted) {
+          trackEvent("DN_SubmitApplication", {
+            gender: formValues.gender,
+            schedule: formValues.schedule,
+            has_coupon: wantsCoupon,
+            application_mode: selectedApplicationMode,
+          });
+          trackApplyAnalyticsEvent("dn_apply_submit_success", {
+            result: "success",
+            application_submitted: "true",
+          });
+          trackDayNammaeMetaStandardEvent("CompleteRegistration", {
+            eventId: completeRegistrationEventId,
+            schedule: formValues.schedule,
+            couponApplied: wantsCoupon,
+            couponLabel: validatedCoupon?.discount_label,
+          });
+        }
       }
 
       let checkoutSource: Partial<CouponValidationResult & CouponUseResult> | null = null;
@@ -406,7 +416,7 @@ export function useApplySubmit(params: ApplySubmitParams) {
       if (!isWaitlistApplication && wantsCoupon && validatedCoupon) {
         checkoutSource = getEdgeCouponUse(submitResult);
 
-        if (!checkoutSource) {
+        if (!checkoutSource || checkoutSource.id !== validatedCoupon.id) {
           submitStage = "client:coupon-receipt:missing";
           throw new Error("신청서의 쿠폰 적용 결과를 확인하지 못했습니다.");
         }
@@ -430,7 +440,7 @@ export function useApplySubmit(params: ApplySubmitParams) {
         return;
       }
 
-      if (getEdgeBody(submitResult)?.referralCode) {
+      if (getEdgeBody(submitResult)?.referralCode || getEdgeBody(submitResult)?.referralApplied === true) {
         checkoutSource = {discount_type:"percent",discount_value:30,discount_label:"지인 추천 30% 할인"};
       }
       if (!couponRequiresPayment(checkoutSource)) {

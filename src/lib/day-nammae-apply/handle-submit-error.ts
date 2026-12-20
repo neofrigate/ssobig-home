@@ -85,7 +85,7 @@ export async function handleSubmitError(
     reportSubmitErrorToSentry(ctx, error);
   }
 
-  if (uploadedPath) {
+  if (uploadedPath && !state.uploadMayBeCommitted) {
     try {
       const cleanupClient = createClient(
         DAY_NAMMAE_SUPABASE_URL,

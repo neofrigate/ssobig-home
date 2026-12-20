@@ -4,6 +4,7 @@ import {
   referralInputMessage,
   REFERRAL_NETWORK_MESSAGE,
 } from "@/features/day-nammae/referral";
+import type { Submission } from "@/features/day-nammae/submission";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -121,7 +122,7 @@ export default function LoveBuddiesApplyFlow({
   const referralInputError = referralInputMessage(referralCode, referralPhone);
   const referralValid = referralCheck.key === referralKey && referralCheck.status === "valid";
   const referralMessage = referralInputError || (referralCheck.key === referralKey ? referralCheck.message : "추천 할인을 확인하고 있습니다. 잠시 기다려 주세요.");
-  const submissionIdRef = useRef("");
+  const submissionRef = useRef<Submission | null>(null);
   const submittingRef = useRef(false);
   useEffect(() => {
     if (!hasReferralCode || formValues.hasCoupon || referralInputError) return;
@@ -413,7 +414,7 @@ export default function LoveBuddiesApplyFlow({
   };
 
   const resetFlow = () => {
-    submissionIdRef.current = "";
+    submissionRef.current = null;
     setHasReferralCode(false);
     setReferralCode("");
     setReferralCheck({ key: "", status: "idle", message: "" });
@@ -699,7 +700,7 @@ export default function LoveBuddiesApplyFlow({
     totalSteps,
     setSubmitState,
     selectedApplicationMode,
-    submissionIdRef,
+    submissionRef,
     submitState,
     inAppBrowserName,
     setReferralCheck,
@@ -810,7 +811,7 @@ export default function LoveBuddiesApplyFlow({
       )}
 
       {formError && (
-        <div role="alert" className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div role="alert" className="mb-4 break-words rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {formError}
         </div>
       )}
@@ -822,7 +823,7 @@ export default function LoveBuddiesApplyFlow({
       )}
 
       {submitState.status === "error" && (
-        <div role="alert" className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+        <div role="alert" className="mb-4 break-words rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
           {submitState.message}
           <p className="mt-2">입력한 내용과 사진은 이 화면에 유지됩니다. 연결을 확인한 뒤 같은 화면에서 다시 시도해 주세요. 접수 여부가 불확실하면 새 신청을 만들지 말고 채널톡으로 문의해 주세요.</p>
         </div>
@@ -834,11 +835,11 @@ export default function LoveBuddiesApplyFlow({
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/25 border-t-[#FF6B9F]" />
             <div>
               <p className="text-sm font-semibold">
-                {isWaitlistApplication
+                {submitState.message || (isWaitlistApplication
                   ? "알림신청을 접수하고 있어요"
                   : submitState.applicationSubmitted
                     ? "쿠폰을 처리하고 있어요"
-                    : "신청서를 접수하고 있어요"}
+                    : "신청서를 접수하고 있어요")}
               </p>
               <p className="mt-1 text-xs text-white/65">
                 {isWaitlistApplication
