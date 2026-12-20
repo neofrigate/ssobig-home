@@ -2,6 +2,7 @@
 // handler (previously `let` variables inside POST).
 export type DayNammaeSubmitState = {
   uploadedPath: string;
+  uploadMayBeCommitted: boolean;
   uuid: string;
   currentStage: string;
   maskedPhone: string;
@@ -34,6 +35,7 @@ export type DayNammaeSubmitContext = {
 export function createSubmitState(): DayNammaeSubmitState {
   return {
     uploadedPath: "",
+    uploadMayBeCommitted: false,
     uuid: "",
     currentStage: "submit:start",
     maskedPhone: "",

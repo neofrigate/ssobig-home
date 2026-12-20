@@ -398,6 +398,9 @@ async function submitApplyToEdge(
     uploadedPath: state.uploadedPath,
   });
 
+  // Once dispatched, an unreadable response cannot tell us whether the
+  // transaction committed. Never remove a possibly referenced profile photo.
+  state.uploadMayBeCommitted = true;
   const edgeRequestStartedAt = Date.now();
   const edgeResponse = await fetch(
     `${DAY_NAMMAE_SUPABASE_URL}/functions/v1/ssobig-offline/day-nammae`,
@@ -470,6 +473,10 @@ async function submitApplyToEdge(
       };
     }
 
+    if (edgeResponse.status >= 500 || edgeResponse.status === 408) {
+      throw new DayNammaeEdgeRequestError({ status: edgeResponse.status });
+    }
+    state.uploadMayBeCommitted = false;
     const edgeFailureCleanupSucceeded = await cleanupUploadedFile({
       requestId,
       storageBucket,
@@ -515,6 +522,10 @@ async function submitApplyToEdge(
       status: edgeResponse.status,
       errorCode: String(state.edgeResponseSummary?.errorCode || ""),
     });
+  }
+
+  if (edgeBodyRecord?.success !== true || edgeBodyRecord.clientRequestId !== clientRequestId) {
+    throw new DayNammaeEdgeRequestError({ status: edgeResponse.status });
   }
 
   return { response: undefined, edgeBody, edgeBodyRecord };

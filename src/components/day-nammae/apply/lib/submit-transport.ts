@@ -495,56 +495,94 @@ export function getHandledSubmitErrorState(error: unknown) {
   };
 }
 
-export async function submitDayNammeApplyRequest(params: {
+type SubmitRequest = {
   requestBody: FormData;
   clientRequestId: string;
   inAppBrowserName: string;
-}) {
+  token: string;
+  retry: boolean;
+  onRecheck: () => void;
+};
+
+const APPLY_TIMEOUT_MS = 30_000;
+const RECEIPT_TIMEOUT_MS = 4_000;
+const RECEIPT_CHECK_OFFSETS_MS = [0, 2_000, 5_000, 10_000];
+
+async function readResponse(response: Response) {
+  return { ok: response.ok, ...await parseSubmitResponse(response) };
+}
+
+function matchesSubmission(params: SubmitRequest, result: unknown) {
+  const edge = getEdgeBody(result);
+  if (getRecord(result)?.success !== true ||
+      getResponseClientRequestId(result) !== params.clientRequestId) return false;
+  if (params.requestBody.get("applicationMode") === "waitlist_alert") return true;
+  return edge?.success === true &&
+    Boolean(edge.referralApplied || edge.referralCode) === Boolean(params.requestBody.get("referralCode")) &&
+    (!edge.couponUse || getEdgeCouponUse(result)?.id === Number(params.requestBody.get("usedCouponId")));
+}
+
+// The original transaction can commit several seconds after a disconnect.
+// A short in-app retry gets one probe first. All final failures get a bounded
+// window covering late commits without posting another photo.
+async function checkReceipt(params: SubmitRequest, once = false) {
+  if (!params.token || typeof AbortSignal.timeout !== "function") return null;
+  if (!once) params.onRecheck();
+  const startedAt = performance.now();
+  for (const offset of once ? [0] : RECEIPT_CHECK_OFFSETS_MS) {
+    const wait = offset - (performance.now() - startedAt);
+    if (wait > 0) await delay(wait);
+    try {
+      const response = await fetch("/api/offline/day-nammae/apply/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(RECEIPT_TIMEOUT_MS),
+        body: JSON.stringify({
+          token: params.token,
+          clientRequestId: params.clientRequestId,
+          staffScheduleId: params.requestBody.get("staffScheduleId"),
+        }),
+      });
+      if (!response.ok) continue;
+      const receipt = await readResponse(response);
+      if (getEdgeBody(receipt.result)?.couponApplied === params.requestBody.has("usedCouponId") &&
+          getResponseApplicationSubmitted(receipt.result) &&
+          matchesSubmission(params, receipt.result)) return receipt;
+    } catch {
+      // Retain the original transport error and support code if still unknown.
+    }
+  }
+  return null;
+}
+
+export async function submitDayNammeApplyRequest(params: SubmitRequest) {
   const { requestBody, clientRequestId, inAppBrowserName } = params;
   const maxAttempts = inAppBrowserName ? 2 : 1;
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    const attemptStartedAt =
-      typeof performance !== "undefined" ? performance.now() : Date.now();
+  if (params.retry) {
+    const receipt = await checkReceipt(params, true);
+    if (receipt) return receipt;
+  }
 
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const attemptStartedAt = performance.now();
+    let response: Response;
+    let parsed: Awaited<ReturnType<typeof readResponse>>;
     try {
-      const response = await fetch("/api/offline/day-nammae/apply", {
+      response = await fetch("/api/offline/day-nammae/apply", {
         method: "POST",
         body: requestBody,
+        signal: params.token && typeof AbortSignal.timeout === "function"
+          ? AbortSignal.timeout(APPLY_TIMEOUT_MS) : undefined,
       });
-
-      const retryEligible =
-        Boolean(inAppBrowserName) &&
-        attempt < maxAttempts &&
-        isRetryableSubmitHttpResponse(response);
-
-      if (retryEligible) {
-        console.warn("[day-nammae submit http retry]", {
-          clientRequestId,
-          attemptCount: attempt,
-          responseStatus: response.status,
-          responseContentType: response.headers.get("content-type") || "",
-          responseUrl: response.url,
-          inAppBrowserName,
-        });
-        await delay(SUBMIT_NETWORK_RETRY_DELAY_MS);
-        continue;
-      }
-
-      return response;
+      parsed = await readResponse(response);
     } catch (error) {
-      const attemptDurationMs = Math.max(
-        0,
-        Math.round(
-          (typeof performance !== "undefined" ? performance.now() : Date.now()) -
-            attemptStartedAt
-        )
-      );
+      const attemptDurationMs = Math.max(0, Math.round(performance.now() - attemptStartedAt));
       const { failureKind, errorName, errorMessage } = classifySubmitFailure(error);
       const retryEligible =
-        Boolean(inAppBrowserName) &&
-        failureKind === "network" &&
-        attempt < maxAttempts &&
+        failureKind === "network" && attempt < maxAttempts &&
         attemptDurationMs <= SUBMIT_IN_APP_BROWSER_NETWORK_RETRY_WINDOW_MS;
       const transportContext = getSubmitTransportContext({
         attemptCount: attempt,
@@ -561,31 +599,47 @@ export async function submitDayNammeApplyRequest(params: {
         clientRequestId,
         ...transportContext,
       });
-
-      if (!retryEligible) {
-        const stage =
-          failureKind === "abort"
-            ? "client:fetch:aborted"
-            : failureKind === "timeout"
-              ? "client:fetch:timeout"
-              : "client:fetch:transport_error";
-
-        throw createHandledSubmitError(
-          buildTransportFailureMessage(
-            clientRequestId,
-            failureKind,
-            inAppBrowserName
-          ),
-          {
-            clientRequestId,
-            stage,
-            transportContext,
-          }
-        );
+      const receipt = await checkReceipt(params, retryEligible);
+      if (receipt) return receipt;
+      if (retryEligible) {
+        await delay(SUBMIT_NETWORK_RETRY_DELAY_MS);
+        continue;
       }
-
-      await delay(SUBMIT_NETWORK_RETRY_DELAY_MS);
+      const stage = failureKind === "abort" ? "client:fetch:aborted"
+        : failureKind === "timeout" ? "client:fetch:timeout" : "client:fetch:transport_error";
+      throw createHandledSubmitError(
+        buildTransportFailureMessage(clientRequestId, failureKind, inAppBrowserName),
+        { clientRequestId, stage, transportContext }
+      );
     }
+
+    if (parsed.ok) {
+      const matched = matchesSubmission(params, parsed.result);
+      const missingCoupon = requestBody.has("usedCouponId") && !getEdgeCouponUse(parsed.result);
+      // Edge duplicate responses may omit the original discount and do not
+      // verify that the schedule still matches the open form.
+      const verifyDuplicate = Boolean(params.token) && typeof AbortSignal.timeout === "function" &&
+        getEdgeBody(parsed.result)?.duplicate === true;
+      if (matched && !missingCoupon && !verifyDuplicate) return parsed;
+      const receipt = await checkReceipt(params);
+      if (receipt) return receipt;
+      if (matched && missingCoupon && !verifyDuplicate) return parsed; // Keep the partial coupon state.
+      throw createHandledSubmitError(buildSubmitErrorMessage(clientRequestId), {
+        clientRequestId, stage: "client:response:parse_error",
+      });
+    }
+
+    if ((response.status >= 500 || response.status === 408) &&
+        !getResponseApplicationSubmitted(parsed.result)) {
+      const retryEligible = attempt < maxAttempts && isRetryableSubmitHttpResponse(response);
+      const receipt = await checkReceipt(params, retryEligible);
+      if (receipt) return receipt;
+      if (retryEligible) {
+        await delay(SUBMIT_NETWORK_RETRY_DELAY_MS);
+        continue;
+      }
+    }
+    return parsed;
   }
 
   throw createHandledSubmitError(buildSubmitErrorMessage(clientRequestId), {
