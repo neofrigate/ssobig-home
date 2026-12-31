@@ -1,3 +1,4 @@
+import { getRequestLocale } from "@/utils/requestLocale";
 import { SiteLocaleProvider } from "@/utils/siteLocale";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
@@ -71,13 +72,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getRequestLocale();
   return (
-    <html lang="ko">
+    <html lang={locale === "zh" ? "zh-Hans" : locale}>
       <body
         suppressHydrationWarning
         className="antialiased"
@@ -90,7 +92,7 @@ export default function RootLayout({
           } as CSSProperties
         }
       >
-        <SiteLocaleProvider>
+        <SiteLocaleProvider initialLocale={locale}>
           <ClientShell />
           <main>{children}</main>
         </SiteLocaleProvider>

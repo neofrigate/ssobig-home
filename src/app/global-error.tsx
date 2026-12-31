@@ -1,14 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getSiteLocaleInfo, readStoredLocale, type SiteLocale } from "@/utils/siteLocale";
+import { getSiteLocaleInfo, isSiteLocale, readStoredLocale, type SiteLocale } from "@/utils/siteLocale";
 
 export default function GlobalError({
 }: {
   error: Error & { digest?: string };
 }) {
   const [locale, setLocale] = useState<SiteLocale>("ko");
-  useEffect(() => setLocale(readStoredLocale() ?? "ko"), []);
+  useEffect(() => {
+    const saved = readStoredLocale();
+    if (saved) {
+      setLocale(saved);
+      return;
+    }
+    fetch("/api/site-locale", { cache: "no-store" })
+      .then(response => response.json())
+      .then(({ locale }) => { if (isSiteLocale(locale)) setLocale(locale); })
+      .catch(() => { /* Keep the fallback usable if the server is down. */ });
+  }, []);
   const [title, message, retry] = {
     ko: ["문제가 발생했습니다", "페이지를 불러오는 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "새로고침"],
     en: ["Something went wrong", "We couldn’t load this page. Please try again later.", "Reload"],

@@ -4,8 +4,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { normalizePlayroomSiteLocale } from "@/app/playroom/playroomSiteLocale";
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-// 사이트 언어 선택 (GNB·푸터 언어 메뉴, 약관 링크)
-export type SiteLocale = "ko" | "en" | "ja" | "zh";
+import { isSiteLocale, STORAGE_KEY, type SiteLocale } from "./localePreference";
+
+export { isSiteLocale, type SiteLocale };
 
 export const SITE_LOCALES: {
   code: SiteLocale;
@@ -18,11 +19,6 @@ export const SITE_LOCALES: {
   { code: "ja", label: "日本語", short: "JA", htmlLang: "ja" },
   { code: "zh", label: "简体中文", short: "ZH", htmlLang: "zh-Hans" },
 ];
-
-const STORAGE_KEY = "ssobig_locale";
-
-export const isSiteLocale = (value: unknown): value is SiteLocale =>
-  SITE_LOCALES.some((locale) => locale.code === value);
 
 export const getSiteLocaleInfo = (code: SiteLocale) =>
   SITE_LOCALES.find((locale) => locale.code === code) ?? SITE_LOCALES[0];
@@ -63,27 +59,32 @@ type Selection = [SiteLocale, (locale: SiteLocale) => void];
 const LocaleContext = createContext<Selection | null>(null);
 const PlayroomLinkContext = createContext("/playroom");
 
-export function SiteLocaleProvider({ children }: { children: ReactNode }) {
+export function SiteLocaleProvider({ children, initialLocale }: {
+  children: ReactNode;
+  initialLocale: SiteLocale;
+}) {
   const router = useRouter();
   const pathname = usePathname() ?? "/";
   const form = useMemo(() => pathname.match(/^\/playroom\/form\/(marketing|playtest)\/([^/]+)/), [pathname]);
   const route = normalizePlayroomSiteLocale(form?.[2] ?? pathname.match(/^\/playroom\/([^/]+)/)?.[1]);
   const routeLocale = route === "kr" ? "ko" : route;
-  const [initialRoute] = useState<SiteLocale | null>(routeLocale);
   const [stored, setStored] = useState<SiteLocale | null>(null);
-  const locale = routeLocale ?? stored ?? "ko";
+  // Language-specific links control this page only. Never save a visit as a selection.
+  const locale = routeLocale ?? stored ?? initialLocale;
 
   useEffect(() => {
     const saved = readStoredLocale();
-    // Carry the language of an initial Playroom visit over to non-localized URLs.
-    if (!saved && initialRoute) storeLocale(initialRoute);
-    setStored(saved ?? initialRoute);
+    if (saved) {
+      setStored(saved);
+      // Restore the server preference if only localStorage survived.
+      storeLocale(saved);
+    }
     const sync = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY && isSiteLocale(event.newValue)) setStored(event.newValue);
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [initialRoute]);
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = getSiteLocaleInfo(locale).htmlLang;
@@ -110,9 +111,8 @@ export function SiteLocaleProvider({ children }: { children: ReactNode }) {
   }, [routeLocale, form, router]);
 
   const selection = useMemo<Selection>(() => [locale, select], [locale, select]);
-  // Keep automatic country detection for first-time visitors. An explicit
-  // choice must bypass any prefetched /playroom redirect for a previous locale.
-  const link = stored || routeLocale ? `/playroom/${locale === "ko" ? "kr" : locale}` : "/playroom";
+  // Bypass any prefetched redirect from before a language change.
+  const link = "/playroom/" + (locale === "ko" ? "kr" : locale);
   return createElement(LocaleContext.Provider, { value: selection },
     createElement(PlayroomLinkContext.Provider, { value: link }, children));
 }

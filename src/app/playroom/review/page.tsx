@@ -1,3 +1,4 @@
+import { getRequestLocale } from "@/utils/requestLocale";
 import type { Metadata } from "next";
 import PlayroomReviewForm from "./PlayroomReviewForm";
 import {
@@ -19,7 +20,7 @@ export async function generateMetadata({
   searchParams,
 }: PageProps): Promise<Metadata> {
   const params = await searchParams;
-  const language = normalizeReviewLanguage(params.lang || params.language);
+  const language = normalizeReviewLanguage(params.lang || params.language || await getRequestLocale());
   const copy = getReviewLanguageMetadata(language);
   return {
     title: {
@@ -43,7 +44,7 @@ export default async function PlayroomReviewPage({ searchParams }: PageProps) {
       gameId={params.gameId || ""}
       playerId={params.playerId || ""}
       env={params.env === "staging" ? "staging" : "production"}
-      language={normalizeReviewLanguage(params.lang || params.language)}
+      language={normalizeReviewLanguage(params.lang || params.language || await getRequestLocale())}
     />
   );
 }

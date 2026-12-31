@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirectToLocale, type EntryProps } from "../../redirectToLocale";
 
-export default function MarketingFormIndexPage() {
-  redirect("/playroom/form/marketing/en");
+export default function MarketingFormIndexPage(props: EntryProps) {
+  return redirectToLocale(props, "marketing");
 }

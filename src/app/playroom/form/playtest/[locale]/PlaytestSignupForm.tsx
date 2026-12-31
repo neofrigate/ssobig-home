@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useSiteLocale } from "@/utils/siteLocale";
 import { useEffect, useMemo, useState } from "react";
 import type { PlaytestLocale } from "../locales";
 
@@ -38,7 +38,7 @@ export default function PlaytestSignupForm({
 }: {
   locale: PlaytestLocale;
 }) {
-  const router = useRouter();
+  const [, selectLocale] = useSiteLocale();
   const copy = content[locale];
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [submitState, setSubmitState] = useState<SubmitState>({ status: "idle" });
@@ -559,7 +559,7 @@ export default function PlaytestSignupForm({
                 type="button"
                 onClick={() => {
                   if (!pendingLocale) return;
-                  router.push(`/playroom/form/playtest/${pendingLocale}`);
+                  selectLocale(pendingLocale);
                 }}
                 className="min-h-12 rounded-2xl bg-[#FF7A59] px-4 text-sm font-semibold text-[#050505] transition hover:brightness-105"
               >

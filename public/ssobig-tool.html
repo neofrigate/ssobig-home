@@ -93,14 +93,9 @@
       </nav>
     </footer>
   </div>
+  <script src="/site-locale.js"></script>
   <script>
-    // This public sign-in information page runs outside the Next.js app.
-    (() => {
-      let locale;
-      try { locale = localStorage.getItem("ssobig_locale"); } catch {}
-      if (!locale) {
-        try { locale = document.cookie.match(/(?:^|; )ssobig_locale=(\w+)/)?.[1]; } catch {}
-      }
+    window.ssobigLocale.resolve().then(locale => {
       if (!["en", "ja", "zh"].includes(locale)) return;
       document.documentElement.lang = locale === "zh" ? "zh-Hans" : locale;
       document.title = "SsoBig Tool";
@@ -118,7 +113,7 @@
       document.querySelector("[aria-labelledby=google-signin] p:last-child").append(" ", privacy, " · ", email);
       document.querySelector(".actions a:last-child").href =
         document.querySelector(".actions a:last-child").href.replace("hl=ko", "hl=" + locale);
-    })();
+    });
   </script>
 </body>
 </html>

@@ -47,39 +47,6 @@ export function localeToOgLocale(locale: PlayroomSiteLocale) {
   return "en_US";
 }
 
-export function resolvePlayroomLocaleFromCountry(
-  country: string | null | undefined
-) {
-  const normalized = String(country || "").trim().toUpperCase();
-  if (normalized === "KR") return "kr" as const;
-  if (normalized === "JP") return "ja" as const;
-  if (["CN", "TW", "HK", "MO"].includes(normalized)) return "zh" as const;
-  return "en" as const;
-}
-
-export function resolvePlayroomLocaleFromAcceptLanguage(
-  acceptLanguage: string | null | undefined
-) {
-  const normalized = String(acceptLanguage || "").toLowerCase();
-  if (normalized.includes("ko")) return "kr" as const;
-  if (normalized.includes("ja")) return "ja" as const;
-  if (normalized.includes("zh")) return "zh" as const;
-  return "en" as const;
-}
-
-export function detectPlayroomLocale(headersLike: Pick<Headers, "get">) {
-  const country =
-    headersLike.get("x-vercel-ip-country") ||
-    headersLike.get("cf-ipcountry") ||
-    headersLike.get("x-country-code");
-  if (country) {
-    return resolvePlayroomLocaleFromCountry(country);
-  }
-  return resolvePlayroomLocaleFromAcceptLanguage(
-    headersLike.get("accept-language")
-  );
-}
-
 export function matchesPlayroomTemplateLocale(
   siteLocale: PlayroomSiteLocale,
   templateLocale: string | null | undefined,
