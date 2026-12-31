@@ -1,3 +1,4 @@
+import { SiteLocaleProvider } from "@/utils/siteLocale";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import "./globals.css";
@@ -89,8 +90,10 @@ export default function RootLayout({
           } as CSSProperties
         }
       >
-        <ClientShell />
-        <main>{children}</main>
+        <SiteLocaleProvider>
+          <ClientShell />
+          <main>{children}</main>
+        </SiteLocaleProvider>
         <SpeedInsights />
         <Analytics />
       </body>

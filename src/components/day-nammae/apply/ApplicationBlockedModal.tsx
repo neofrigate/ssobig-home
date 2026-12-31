@@ -1,3 +1,4 @@
+import { useApplicationCopy } from "@/utils/sessionCopy";
 import {
   DAY_NAMMAE_APPLICATION_CLOSED_CODE,
   DAY_NAMMAE_APPLICATION_CLOSED_MESSAGE,
@@ -12,10 +13,11 @@ export function ApplicationBlockedModal({
   code: DayNammaeApplicationErrorCode;
   onClose: () => void;
 }) {
+  const tr = useApplicationCopy();
   const isClosed = code === DAY_NAMMAE_APPLICATION_CLOSED_CODE;
   const title = isClosed
-    ? "신청 및 결제가 마감되었습니다"
-    : "일정을 확인할 수 없습니다";
+    ? tr("신청 및 결제가 마감되었습니다")
+    : tr("일정을 확인할 수 없습니다");
   const message = isClosed
     ? DAY_NAMMAE_APPLICATION_CLOSED_MESSAGE
     : DAY_NAMMAE_SCHEDULE_INVALID_MESSAGE;
@@ -38,14 +40,14 @@ export function ApplicationBlockedModal({
         >
           {title}
         </h2>
-        <p className="mt-4 text-sm leading-relaxed text-white/75">{message}</p>
+        <p className="mt-4 text-sm leading-relaxed text-white/75">{tr(message)}</p>
         <button
           type="button"
           onClick={onClose}
           autoFocus
           className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#FF6B9F] text-base font-bold text-white transition active:scale-[0.98]"
         >
-          확인
+          {tr("확인")}
         </button>
       </div>
     </div>

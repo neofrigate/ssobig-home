@@ -1,3 +1,4 @@
+import { useApplicationCopy } from "@/utils/sessionCopy";
 interface StepAgreementProps {
   section: { title: string; body: string[] };
   agreed: boolean;
@@ -9,16 +10,17 @@ export default function StepAgreement({
   agreed,
   onAgreeChange,
 }: StepAgreementProps) {
+  const tr = useApplicationCopy();
   return (
     <div>
       <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-        <h2 className="text-lg font-bold text-white">{section.title}</h2>
+        <h2 className="text-lg font-bold text-white">{tr(section.title)}</h2>
         <div className="mt-4 space-y-3 text-sm leading-relaxed text-white/60">
           {section.body.map((paragraph, index) =>
             paragraph === "" ? (
               <div key={index} className="border-t border-white/10 mt-1 mb-3" />
             ) : (
-              <p key={index}>{paragraph}</p>
+              <p key={index}>{tr(paragraph)}</p>
             )
           )}
         </div>
@@ -54,7 +56,7 @@ export default function StepAgreement({
         <span
           className={`text-sm font-medium ${agreed ? "text-white" : "text-white/50"}`}
         >
-          위 내용을 확인했으며 동의합니다
+          {tr("위 내용을 확인했으며 동의합니다")}
         </span>
       </button>
     </div>

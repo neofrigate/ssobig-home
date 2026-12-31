@@ -5,7 +5,7 @@ import useRoutePathname from "@/hooks/useRoutePathname";
 import Link from "next/link";
 import Image from "next/image";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { NAV_COPY, useSiteLocale } from "../utils/siteLocale";
+import { MENU, NAV_COPY, usePlayroomHref, useSiteLocale } from "../utils/siteLocale";
 
 // 햄버거 아이콘 컴포넌트 (모바일용)
 const HamburgerIcon = ({ isWhiteBg }: { isWhiteBg: boolean }) => (
@@ -66,6 +66,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
   // 플레이테스트 신청서는 자체 언어 전환(진행 내용 확인 팝업)이 있어 GNB 언어 메뉴를 숨긴다
   const isPlaytestFormPage = pathname.startsWith("/playroom/form/playtest");
   const [siteLocale] = useSiteLocale();
+  const playroomHref = usePlayroomHref();
   const toolLinkLabel =
     isNonKoreanPlaytestFormPage || (!isPlaytestFormPage && siteLocale !== "ko")
       ? "ssobig tool"
@@ -415,10 +416,10 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
         </div>
 
         {/* 2단: 메뉴 (36px) */}
-        <div className="h-[36px] relative flex items-center justify-start gap-1 px-2 min-[390px]:gap-2 min-[390px]:px-3">
+        <div className="h-[36px] relative flex items-center justify-start gap-1 px-2 min-[375px]:gap-2 min-[390px]:px-3">
           <Link
             href="/"
-            className="relative h-full flex items-center font-medium text-xs min-[390px]:text-sm"
+            className="relative h-full flex items-center font-medium text-[11px] min-[375px]:text-xs min-[420px]:text-sm whitespace-nowrap"
           >
             <span
               className={`transition-all duration-700 ${
@@ -430,7 +431,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
               }}
               suppressHydrationWarning
             >
-              HOME
+              {MENU[siteLocale][0]}
             </span>
             {isMounted && pathname === "/" && (
               <div
@@ -441,8 +442,8 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
           </Link>
 
           <Link
-            href="/playroom"
-            className="relative h-full flex items-center font-medium text-xs min-[390px]:text-sm"
+            href={playroomHref}
+            className="relative h-full flex items-center font-medium text-[11px] min-[375px]:text-xs min-[420px]:text-sm whitespace-nowrap"
           >
             <span
               className={`transition-all duration-700 ${
@@ -454,7 +455,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
               }}
               suppressHydrationWarning
             >
-              PLAYROOM
+              {MENU[siteLocale][1]}
             </span>
             {isMounted && isPlayroomPage && (
               <div
@@ -466,7 +467,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
 
           <Link
             href="/offline"
-            className="relative h-full flex items-center font-medium text-xs min-[390px]:text-sm"
+            className="relative h-full flex items-center font-medium text-[11px] min-[375px]:text-xs min-[420px]:text-sm whitespace-nowrap"
           >
             <span
               className={`transition-all duration-700 ${
@@ -478,7 +479,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
               }}
               suppressHydrationWarning
             >
-              OFFLINE
+              {MENU[siteLocale][2]}
             </span>
             {isMounted && pathname === "/offline" && (
               <div
@@ -490,7 +491,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
 
           <Link
             href="/project"
-            className="relative h-full flex items-center font-medium text-xs min-[390px]:text-sm"
+            className="relative h-full flex items-center font-medium text-[11px] min-[375px]:text-xs min-[420px]:text-sm whitespace-nowrap"
           >
             <span
               className={`transition-all duration-700 ${
@@ -502,7 +503,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
               }}
               suppressHydrationWarning
             >
-              PROJECT
+              {MENU[siteLocale][3]}
             </span>
             {isMounted && pathname === "/project" && (
               <div
@@ -522,7 +523,8 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
                 : "bg-white text-gray-900 hover:bg-gray-200"
             }`}
           >
-            {toolLinkLabel}
+            <span className="min-[360px]:hidden">{siteLocale === "ko" ? "쏘빅툴" : "Tool"}</span>
+            <span className="hidden min-[360px]:inline">{toolLinkLabel}</span>
             <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
             </svg>
@@ -531,7 +533,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
       </div>
 
       {/* 웹 버전 (md 이상) - 스크롤에 따라 변경 */}
-      <div className="hidden md:flex items-center justify-between px-8 max-w-[1200px] mx-auto h-full relative z-10">
+      <div className="hidden md:flex items-center justify-between px-4 lg:px-8 max-w-[1200px] mx-auto h-full relative z-10">
         {/* 로고 */}
         <Link href="/" className="flex items-center h-full">
           <Image
@@ -550,7 +552,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
         </Link>
 
         {/* 메뉴 */}
-        <div className="flex items-center gap-6 h-full">
+        <div className="flex items-center gap-3 lg:gap-6 h-full whitespace-nowrap">
           <Link
             href="/"
             className="relative flex items-center h-full transition-opacity hover:opacity-80"
@@ -564,7 +566,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
               }}
               suppressHydrationWarning
             >
-              HOME
+              {MENU[siteLocale][0]}
             </span>
             {isMounted && pathname === "/" && (
               <div
@@ -574,7 +576,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
             )}
           </Link>
           <Link
-            href="/playroom"
+            href={playroomHref}
             className="relative flex items-center h-full transition-opacity hover:opacity-80"
           >
             <span
@@ -586,7 +588,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
               }}
               suppressHydrationWarning
             >
-              PLAYROOM
+              {MENU[siteLocale][1]}
             </span>
             {isMounted && isPlayroomPage && (
               <div
@@ -608,7 +610,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
               }}
               suppressHydrationWarning
             >
-              OFFLINE
+              {MENU[siteLocale][2]}
             </span>
             {isMounted && pathname === "/offline" && (
               <div
@@ -630,7 +632,7 @@ const GlobalNav: React.FC<GlobalNavProps> = ({ toggleSidebar }) => {
               }}
               suppressHydrationWarning
             >
-              PROJECT
+              {MENU[siteLocale][3]}
             </span>
             {isMounted && pathname === "/project" && (
               <div

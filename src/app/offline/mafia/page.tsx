@@ -1,5 +1,9 @@
 "use client";
 
+import { useMessages, useSiteLocale } from "@/utils/siteLocale";
+import EventGuide from "../EventGuide";
+import { formatSession } from "@/utils/sessionCopy";
+import messages from "@/messages/offline";
 import Image from "next/image";
 import Script from "next/script";
 import { useState, useEffect } from "react";
@@ -80,6 +84,8 @@ const FAQItem = ({
 };
 
 const SocialGeniusPage = () => {
+  const [locale] = useSiteLocale();
+  const tr = useMessages(messages);
   const [scheduleData, setScheduleData] = useState<ScheduleItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdateTime, setLastUpdateTime] = useState<string>("");
@@ -238,18 +244,18 @@ const SocialGeniusPage = () => {
             <span
               className={`font-medium md:font-semibold text-sm md:text-base text-white whitespace-nowrap ${textOpacity}`}
             >
-              {schedule.date} {time}
+              {formatSession(schedule.date, locale)} {time}
             </span>
             <span
               className={`font-bold text-sm md:text-base text-white ${textOpacity}`}
             >
-              {gameName}
+              {formatSession(gameName, locale)}
             </span>
           </div>
           <span
             className={`font-light text-xs md:text-sm text-white/70 ml-3 whitespace-nowrap ${textOpacity}`}
           >
-            {schedule.applicants.total}/{schedule.maxCapacity}명
+            {schedule.applicants.total}/{schedule.maxCapacity}{tr("명")}
           </span>
         </div>
         <div className="px-3 md:px-4">
@@ -319,7 +325,7 @@ const SocialGeniusPage = () => {
         <div className="fixed inset-0 -z-10">
           <Image
             src="/ssobig_assets/gameorb/hero-main.jpg"
-            alt="소셜지니어스 배경"
+            alt={tr("소셜지니어스 배경")}
             fill
             style={{ objectFit: "cover", objectPosition: "center" }}
             priority
@@ -336,36 +342,38 @@ const SocialGeniusPage = () => {
           {/* 상세 1 + 스케줄 + 상세 2 그룹 */}
           <div className="w-full md:rounded-3xl overflow-hidden md:shadow-lg">
             {/* Product Detail 1 */}
-            <Image
-              src="/ssobig_assets/offline/mafia/불면증마피아 1.jpg"
-              alt="상세 이미지 1"
-              width={1920}
-              height={1080}
-              className="w-full h-auto block leading-[0]"
-              priority
-              style={{ display: "block", margin: 0, padding: 0 }}
-            />
+            <EventGuide event="mafia" cover>
+              <Image
+                src="/ssobig_assets/offline/mafia/불면증마피아 1.jpg"
+                alt={tr("상세 이미지 1")}
+                width={1920}
+                height={1080}
+                className="w-full h-auto block leading-[0]"
+                priority
+                style={{ display: "block", margin: 0, padding: 0 }}
+              />
+            </EventGuide>
 
             {/* 소셜지니어스 스케줄 박스 */}
             <div className="w-full -mt-1">
               <div className="bg-black p-4 md:px-6 md:py-7">
                 <h2 className="text-xl md:text-2xl font-bold text-center text-white mb-3 md:mb-4">
-                  불면증마피아 스케줄
+                  {tr("불면증마피아 스케줄")}
                 </h2>
 
                 {/* 참가비 및 범례 */}
                 <div className="flex gap-2 md:gap-3 justify-between items-center mb-4 md:mb-6 px-3 md:px-4">
                   <div className="text-sm md:text-base font-semibold text-white">
-                    참가비 : 30,000원 (오픈할인중)
+                    {tr("참가비 : 30,000원 (오픈할인중)")}
                   </div>
                   <div className="flex gap-2 md:gap-3">
                     <div className="flex items-center space-x-1 md:space-x-2 px-2 md:px-3 py-1 md:py-1.5 rounded-full text-xs md:text-sm border border-white/10 bg-[#FF69B4]/20">
                       <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-[#FF69B4]" />
-                      <span className="text-white/80">여자</span>
+                      <span className="text-white/80">{tr("여자")}</span>
                     </div>
                     <div className="flex items-center space-x-1 md:space-x-2 px-2 md:px-3 py-1 md:py-1.5 rounded-full text-xs md:text-sm border border-white/10 bg-[#4A90E2]/20">
                       <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-[#4A90E2]" />
-                      <span className="text-white/80">남자</span>
+                      <span className="text-white/80">{tr("남자")}</span>
                     </div>
                   </div>
                 </div>
@@ -374,11 +382,11 @@ const SocialGeniusPage = () => {
                 <div>
                   {isLoading ? (
                     <div className="flex items-center justify-center py-6 text-white/60 text-sm md:text-base">
-                      📅 스케줄 정보를 불러오는 중...
+                      {tr("📅 스케줄 정보를 불러오는 중...")}
                     </div>
                   ) : scheduleData.length === 0 ? (
                     <div className="flex items-center justify-center py-6 text-white/60 text-sm md:text-base">
-                      📅 현재 예정된 스케줄이 없습니다
+                      {tr("📅 현재 예정된 스케줄이 없습니다")}
                     </div>
                   ) : (
                     scheduleData.map((schedule, index) => (
@@ -397,35 +405,38 @@ const SocialGeniusPage = () => {
             </div>
 
             {/* Product Detail 2 이미지 */}
-            <Image
-              src="/ssobig_assets/offline/mafia/불면증마피아2.webp"
-              alt="상세 이미지 2"
-              width={1920}
-              height={1080}
-              className="w-full h-auto block leading-[0]"
-              style={{ display: "block", margin: 0, padding: 0 }}
-            />
+            <EventGuide event="mafia">
+              <Image
+                src="/ssobig_assets/offline/mafia/불면증마피아2.webp"
+                alt={tr("상세 이미지 2")}
+                width={1920}
+                height={1080}
+                className="w-full h-auto block leading-[0]"
+                style={{ display: "block", margin: 0, padding: 0 }}
+              />
 
-            {/* Product Detail 3 이미지 */}
-            <Image
-              src="/ssobig_assets/offline/mafia/불면증마피아 3.png"
-              alt="상세 이미지 3"
-              width={1920}
-              height={1080}
-              className="w-full h-auto block leading-[0]"
-              style={{ display: "block", margin: 0, padding: 0 }}
-            />
+              {/* Product Detail 3 이미지 */}
+              <Image
+                src="/ssobig_assets/offline/mafia/불면증마피아 3.png"
+                alt={tr("상세 이미지 3")}
+                width={1920}
+                height={1080}
+                className="w-full h-auto block leading-[0]"
+                style={{ display: "block", margin: 0, padding: 0 }}
+              />
+            </EventGuide>
 
             {/* FAQ 섹션 */}
             <div className="w-full bg-[#141414] px-6 py-4 md:px-9 md:py-7 pb-24 md:pb-28">
               <h2 className="text-xl font-bold text-center text-white mb-4">
-                🎮 자주 묻는 질문
+                {tr("🎮 자주 묻는 질문")}
               </h2>
 
               <div className="space-y-0">
                 {[
                   {
                     question: "어떻게 신청하나요?",
+                    translatedAnswer: tr("어떻게 신청하나요? 답변"),
                     answer: [
                       "페이지 하단의 <지금 바로 참여하기> 버튼을 클릭하고 양식에 맞춰 답변을 제출해주시면 됩니다!",
                       "신청 후 발송되는 안내 문자에 따라 결제까지 마쳐주셔야 최종 신청 완료이니,",
@@ -434,6 +445,7 @@ const SocialGeniusPage = () => {
                   },
                   {
                     question: "혼자 참여 가능한가요?",
+                    translatedAnswer: tr("혼자 참여 가능한가요? 답변"),
                     answer: [
                       "물론이죠!",
                       "대부분 혼자 오시고, 오히려 새로운 사람들과 게임하다 보면 금방 친해지세요!",
@@ -443,6 +455,7 @@ const SocialGeniusPage = () => {
                   },
                   {
                     question: "어떤 분들이 참여하시나요?",
+                    translatedAnswer: tr("어떤 분들이 참여하시나요? 답변"),
                     answer: [
                       "정말 다양하고 매력적인 분들이 많이 찾아주세요!",
                       "게임을 좋아하고, 새로운 사람들과의 즐거운 만남을 기대하는 긍정적이고 유쾌한 분들이 대부분입니다.",
@@ -452,6 +465,7 @@ const SocialGeniusPage = () => {
                   },
                   {
                     question: "지각 시 참여가 어렵나요?",
+                    translatedAnswer: tr("지각 시 참여가 어렵나요? 답변"),
                     answer: [
                       "사전에 고지 드렸듯이 모임 15분 이후에는 참여가 매우 어렵습니다.",
                       "",
@@ -463,6 +477,7 @@ const SocialGeniusPage = () => {
                   },
                   {
                     question: "방송처럼 경쟁이 너무 치열할까봐 걱정돼요!",
+                    translatedAnswer: tr("방송처럼 경쟁이 너무 치열할까봐 걱정돼요! 답변"),
                     answer: [
                       "TV 프로그램의 흥미로운 요소(전략, 심리)는 가져오지만, 게임오브는 '소셜 활동'에 훨씬 더 큰 방점을 찍고 있어요!",
                       "",
@@ -475,6 +490,7 @@ const SocialGeniusPage = () => {
                   },
                   {
                     question: "게임 잘 못하는데 괜찮을까요?",
+                    translatedAnswer: tr("게임 잘 못하는데 괜찮을까요? 답변"),
                     answer: [
                       "걱정 마세요!",
                       "저희 게임오브의 모든 게임은 '쉽고 재미있게!'를 모토로 만들어졌습니다.",
@@ -484,6 +500,7 @@ const SocialGeniusPage = () => {
                   },
                   {
                     question: "음식과 술을 제공하나요?",
+                    translatedAnswer: tr("음식과 술을 제공하나요? 답변"),
                     answer: [
                       "저희 모임은 서로를 알아가는 시간에 최대한 집중할 수 있도록 콘텐츠에 많은 신경을 썼어요!",
                       "",
@@ -496,6 +513,7 @@ const SocialGeniusPage = () => {
                   },
                   {
                     question: "정확한 종료시간에 끝나나요?",
+                    translatedAnswer: tr("정확한 종료시간에 끝나나요? 답변"),
                     answer: [
                       "모임은 2시간 30분 정도 진행됩니다!",
                       "",
@@ -506,6 +524,7 @@ const SocialGeniusPage = () => {
                   },
                   {
                     question: "모임 공지와 장소는 어떻게 확인하나요?",
+                    translatedAnswer: tr("모임 공지와 장소는 어떻게 확인하나요? 답변 마피아"),
                     answer: [
                       "모임은 전용 웹앱을 통해 진행됩니다.",
                       "모임 전용 웹앱 링크에 접속하시면 장소 및 공지를 확인하실 수 있으니 꼭 접속 후 확인 부탁드립니다!",
@@ -515,8 +534,8 @@ const SocialGeniusPage = () => {
                 ].map((faq, index) => (
                   <FAQItem
                     key={index}
-                    question={faq.question}
-                    answer={faq.answer}
+                    question={tr(faq.question)}
+                    answer={locale === "ko" ? faq.answer : faq.translatedAnswer}
                   />
                 ))}
               </div>
@@ -536,7 +555,7 @@ const SocialGeniusPage = () => {
               buttonType="social_genius_main_cta"
               destination="smore_form"
             >
-              지금 바로 참여하기 🎮
+              {tr("지금 바로 참여하기 🎮")}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-5 w-5 ml-2"

@@ -1,5 +1,6 @@
 "use client";
 
+import { useApplicationCopy } from "@/utils/sessionCopy";
 import {
   referralInputMessage,
   REFERRAL_NETWORK_MESSAGE,
@@ -87,6 +88,7 @@ export default function LoveBuddiesApplyFlow({
   initialReferralCode,
   onClose,
 }: LoveBuddiesApplyFlowProps) {
+  const tr = useApplicationCopy();
   const router = useRouter();
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const normalizedInitialCouponCode = normalizeDayNammeCouponCode(
@@ -747,6 +749,7 @@ export default function LoveBuddiesApplyFlow({
     submitState.applicationMode === "waitlist_alert"
   ) {
     return renderWaitlistSuccessScreen({
+      tr,
       mode,
       totalSteps,
       formValues,
@@ -757,6 +760,7 @@ export default function LoveBuddiesApplyFlow({
 
   if (submitState.status === "success" && !submitState.checkout) {
     return renderFreeCouponSuccessScreen({
+      tr,
       mode,
       totalSteps,
       formValues,
@@ -770,6 +774,7 @@ export default function LoveBuddiesApplyFlow({
     const checkout = submitState.checkout;
 
     return renderCheckoutScreen({
+      tr,
       mode,
       totalSteps,
       formValues,
@@ -786,8 +791,8 @@ export default function LoveBuddiesApplyFlow({
       mode={mode}
       currentStep={displayStep}
       totalSteps={totalSteps}
-      title={stepConfig.title}
-      description={stepConfig.description}
+      title={tr(stepConfig.title)}
+      description={tr(stepConfig.description)}
       canProceed={
         currentStepKey === "profile" || currentStepKey === "waitlist_contact"
           ? true
@@ -802,30 +807,30 @@ export default function LoveBuddiesApplyFlow({
       {inAppBrowserName && (
         <div className="mb-4 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-4 text-sm text-amber-100">
           <p className="font-semibold text-amber-200">
-            {getInAppBrowserLabel(inAppBrowserName)} 앱 안 브라우저를 사용 중입니다.
+            {getInAppBrowserLabel(inAppBrowserName)}{" "}{tr("앱 안 브라우저를 사용 중입니다.")}
           </p>
           <p className="mt-2 leading-relaxed text-amber-50/90">
-            사진 업로드가 중간에 끊길 수 있어요. 가능하면 우측 상단 메뉴에서 외부 브라우저로 열어 진행해주세요.
+            {tr("사진 업로드가 중간에 끊길 수 있어요. 가능하면 우측 상단 메뉴에서 외부 브라우저로 열어 진행해주세요.")}
           </p>
         </div>
       )}
 
       {formError && (
         <div role="alert" className="mb-4 break-words rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-          {formError}
+          {tr(formError)}
         </div>
       )}
 
       {currentStepKey === "photo" && photoNotice && (
         <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
-          {photoNotice}
+          {tr(photoNotice)}
         </div>
       )}
 
       {submitState.status === "error" && (
         <div role="alert" className="mb-4 break-words rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-          {submitState.message}
-          <p className="mt-2">입력한 내용과 사진은 이 화면에 유지됩니다. 연결을 확인한 뒤 같은 화면에서 다시 시도해 주세요. 접수 여부가 불확실하면 새 신청을 만들지 말고 채널톡으로 문의해 주세요.</p>
+          {tr(submitState.message)}
+          <p className="mt-2">{tr("입력한 내용과 사진은 이 화면에 유지됩니다. 연결을 확인한 뒤 같은 화면에서 다시 시도해 주세요. 접수 여부가 불확실하면 새 신청을 만들지 말고 채널톡으로 문의해 주세요.")}</p>
         </div>
       )}
 
@@ -835,18 +840,18 @@ export default function LoveBuddiesApplyFlow({
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/25 border-t-[#FF6B9F]" />
             <div>
               <p className="text-sm font-semibold">
-                {submitState.message || (isWaitlistApplication
-                  ? "알림신청을 접수하고 있어요"
+                {tr(submitState.message) || (isWaitlistApplication
+                  ? tr("알림신청을 접수하고 있어요")
                   : submitState.applicationSubmitted
-                    ? "쿠폰을 처리하고 있어요"
-                    : "신청서를 접수하고 있어요")}
+                    ? tr("쿠폰을 처리하고 있어요")
+                    : tr("신청서를 접수하고 있어요"))}
               </p>
               <p className="mt-1 text-xs text-white/65">
                 {isWaitlistApplication
-                  ? "완료되면 알림신청 완료 화면으로 이동합니다."
+                  ? tr("완료되면 알림신청 완료 화면으로 이동합니다.")
                   : isValidatedFreeCoupon
-                    ? "완료되면 무료초대 신청 접수 화면으로 이동합니다."
-                    : "완료되면 바로 결제 단계로 넘어갑니다."}
+                    ? tr("완료되면 무료초대 신청 접수 화면으로 이동합니다.")
+                    : tr("완료되면 바로 결제 단계로 넘어갑니다.")}
               </p>
             </div>
           </div>
@@ -881,12 +886,12 @@ export default function LoveBuddiesApplyFlow({
 
           {couponValidationStatus === "valid" && validatedCoupon && (
             <div className="mt-4 rounded-2xl border border-amber-400/35 bg-amber-500/10 px-4 py-4 text-sm leading-relaxed text-amber-100">
-              <p className="font-semibold">신청 완료 전 꼭 확인해주세요.</p>
+              <p className="font-semibold">{tr("신청 완료 전 꼭 확인해주세요.")}</p>
               <p className="mt-2">
-                `신청 완료` 버튼을 누르면 이 쿠폰은 바로 사용 처리됩니다.
+                {tr("`신청 완료` 버튼을 누르면 이 쿠폰은 바로 사용 처리됩니다.")}
               </p>
               <p className="mt-1">
-                사용 처리 후에는 이전 단계로 돌아가 쿠폰을 다시 수정할 수 없습니다.
+                {tr("사용 처리 후에는 이전 단계로 돌아가 쿠폰을 다시 수정할 수 없습니다.")}
               </p>
             </div>
           )}
@@ -947,6 +952,7 @@ export default function LoveBuddiesApplyFlow({
           showErrors={showFieldErrors}
         />
         {formValues.acquisitionChannel === "지인 추천" && renderReferralCodeFields({
+          tr,
           formValues,
           hasReferralCode,
           setHasReferralCode,
@@ -1002,10 +1008,10 @@ export default function LoveBuddiesApplyFlow({
           />
           {hasReferralCode && !referralValid && phoneDraft === null && (
             <div className="mt-3 text-sm text-amber-200">
-              <p role="status">{referralMessage}</p>
+              <p role="status">{tr(referralMessage)}</p>
               {referralCheck.key === referralKey && referralCheck.status === "invalid" && (
                 <button type="button" className="min-h-11 underline" onClick={() => goToStep("profile")}>
-                  추천 코드 확인하기
+                  {tr("추천 코드 확인하기")}
                 </button>
               )}
             </div>

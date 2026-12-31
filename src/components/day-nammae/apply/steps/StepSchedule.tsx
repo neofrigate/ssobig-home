@@ -1,3 +1,4 @@
+import { useApplicationCopy } from "@/utils/sessionCopy";
 import {
   getDayNammeScheduleHelperDescription,
   getDayNammeScheduleHelperText,
@@ -27,28 +28,28 @@ export default function StepSchedule({
   targetScheduleLabel = "",
   onSelect,
 }: StepScheduleProps) {
+  const tr = useApplicationCopy();
   const hasAllowedSchedules = allowedScheduleIds.length > 0;
 
   return (
     <div className="space-y-3">
       <p className="mb-2 text-xs leading-relaxed text-white/50">
-        모임 일정은 오늘 기준 3주 뒤 날짜까지 순차적으로 공개돼요.
+        {tr("모임 일정은 오늘 기준 3주 뒤 날짜까지 순차적으로 공개돼요.")}
       </p>
 
       {isLoading && (
-        <p className="text-sm text-white/40">일정을 불러오는 중...</p>
+        <p className="text-sm text-white/40">{tr("일정을 불러오는 중...")}</p>
       )}
 
       {!gender && (
         <p className="mb-2 text-xs text-white/40">
-          성별을 먼저 선택하면 신청 가능한 일정을 정확히 안내해드려요.
+          {tr("성별을 먼저 선택하면 신청 가능한 일정을 정확히 안내해드려요.")}
         </p>
       )}
 
       {hasAllowedSchedules && (
         <div className="rounded-2xl border border-[#FF6B9F]/30 bg-[#FF6B9F]/10 px-4 py-3 text-xs leading-relaxed text-[#FFD0E2]">
-          이 쿠폰은 회차 전용 쿠폰입니다. {targetScheduleLabel || "쿠폰 대상 회차"}만
-          선택할 수 있습니다.
+          {tr("이 쿠폰은 회차 전용 쿠폰입니다.")}{" "}{tr(targetScheduleLabel || "쿠폰 대상 회차")}{tr("만 선택할 수 있습니다.")}
         </div>
       )}
 
@@ -110,26 +111,26 @@ export default function StepSchedule({
                 <p
                   className={`text-sm font-bold ${selected ? "text-white" : selectable ? "text-white/80" : "text-white/40"}`}
                 >
-                  {label}
+                  {tr(label)}
                 </p>
                 <p
                   className={`mt-1 text-xs ${descriptionClassName}`}
                 >
-                {isCouponTarget
-                  ? getDayNammeScheduleHelperDescription(schedule, gender)
-                  : "쿠폰 대상 회차가 아닙니다."}
+                  {isCouponTarget
+                    ? tr(getDayNammeScheduleHelperDescription(schedule, gender))
+                    : tr("쿠폰 대상 회차가 아닙니다.")}
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 {showAgeChip && (
                   <span className="rounded-full border border-[#8FD8FF]/25 bg-[#8FD8FF]/10 px-2.5 py-1 text-[11px] font-semibold text-[#BFEAFF]">
-                    {schedule.ageRange.label}
+                    {tr(schedule.ageRange.label)}
                   </span>
                 )}
                 <span
                   className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${badgeClassName}`}
                 >
-                  {helperText}
+                  {tr(helperText)}
                 </span>
               </div>
             </div>

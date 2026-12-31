@@ -3,12 +3,13 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import LinkWithUtm from "./LinkWithUtm";
-import { FOOTER_COPY, NAV_COPY, useSiteLocale } from "@/utils/siteLocale";
+import { FOOTER_COPY, MENU, NAV_COPY, usePlayroomHref, useSiteLocale } from "@/utils/siteLocale";
 import GlobalNav from "./GlobalNav";
 import useRoutePathname from "@/hooks/useRoutePathname";
 
 const Sidebar: React.FC = () => {
   const [locale] = useSiteLocale();
+  const playroomHref = usePlayroomHref();
   const copy = NAV_COPY[locale];
   const [isOpen, setIsOpen] = useState(false);
   const [platform, setPlatform] = useState<"ios" | "android" | "other">("other");
@@ -121,7 +122,7 @@ const Sidebar: React.FC = () => {
               >
                 <div className="h-[60px] relative flex items-center px-5">
                   <span className="text-white font-bold text-xl tracking-wide">
-                    HOME
+                    {MENU[locale][0]}
                   </span>
                 </div>
               </LinkWithUtm>
@@ -130,7 +131,7 @@ const Sidebar: React.FC = () => {
             {/* PLAYROOM */}
             <div className="mb-2">
               <LinkWithUtm
-                href="/playroom"
+                href={playroomHref}
                 className={`block transition-all ${
                   isActive("/playroom")
                     ? "bg-white/10 opacity-100"
@@ -143,7 +144,7 @@ const Sidebar: React.FC = () => {
               >
                 <div className="h-[60px] relative flex items-center px-5">
                   <span className="text-white font-bold text-xl tracking-wide">
-                    PLAYROOM
+                    {MENU[locale][1]}
                   </span>
                 </div>
               </LinkWithUtm>
@@ -165,7 +166,7 @@ const Sidebar: React.FC = () => {
               >
                 <div className="h-[60px] relative flex items-center px-5">
                   <span className="text-white font-bold text-xl tracking-wide">
-                    OFFLINE
+                    {MENU[locale][2]}
                   </span>
                 </div>
               </LinkWithUtm>
@@ -187,7 +188,7 @@ const Sidebar: React.FC = () => {
               >
                 <div className="h-[60px] relative flex items-center px-5">
                   <span className="text-white font-bold text-xl tracking-wide">
-                    PROJECT
+                    {MENU[locale][3]}
                   </span>
                 </div>
               </LinkWithUtm>

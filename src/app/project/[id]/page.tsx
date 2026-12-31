@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import ProjectDetailPageClient from "./ProjectDetailPageClient";
-import { getAllProjects, getProjectById } from "@/utils/markdown";
+import { getAllProjects, getProjectById, getProjectTranslations } from "@/utils/markdown";
 import type { ProjectDetail } from "@/types/notion";
 
 export function generateStaticParams() {
@@ -42,5 +42,5 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  return <ProjectDetailPageClient project={project} />;
+  return <ProjectDetailPageClient project={project} translations={getProjectTranslations(project.id)} />;
 }

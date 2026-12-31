@@ -1,10 +1,13 @@
 "use client";
 
+import { useMessages } from "@/utils/siteLocale";
+import messages from "@/messages/legacy";
 import React from "react";
 import Image from "next/image";
 import Script from "next/script";
 
 const SocialGeniusPage = () => {
+  const tr = useMessages(messages);
   // const FORM_URL =
   //   "https://docs.google.com/forms/d/e/1FAIpQLSefYgNol9q9mYGzCcUs1SxoHaO3ECDb9LCAhMAv8oskvUuixw/viewform?usp=header";
   return (
@@ -36,7 +39,7 @@ const SocialGeniusPage = () => {
         <div className="fixed inset-0 -z-10">
           <Image
             src="/ssobig_assets/gameorb/hero-main.jpg"
-            alt="소셜지니어스 배경"
+            alt={tr("소셜지니어스 배경")}
             fill
             style={{ objectFit: "cover", objectPosition: "center" }}
             priority
@@ -54,7 +57,7 @@ const SocialGeniusPage = () => {
           <div className="w-full md:rounded-3xl overflow-hidden md:shadow-lg">
             <Image
               src="/ssobig_assets/gameorb/빠니와 불마.png"
-              alt="빠니보틀과 함께하는 불면증 마피아"
+              alt={tr("빠니보틀과 함께하는 불면증 마피아")}
               width={1080}
               height={1920}
               className="w-full h-auto block leading-[0]"
@@ -71,7 +74,7 @@ const SocialGeniusPage = () => {
               disabled
               className="w-full h-[56px] bg-gray-500 text-white font-bold px-6 rounded-[100px] flex items-center justify-center transition-all duration-300 text-base md:text-lg shadow-lg cursor-not-allowed opacity-70"
             >
-              신청 마감
+              {tr("신청 마감")}
             </button>
           </div>
         </div>

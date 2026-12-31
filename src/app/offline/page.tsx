@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessages } from "@/utils/siteLocale";
+import messages from "@/messages/offline";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -27,6 +29,7 @@ function OfflineCard({
   schedule,
   href,
 }: OfflineCardProps) {
+  const tr = useMessages(messages);
   if (isMobile) {
     return (
       <Link
@@ -58,7 +61,7 @@ function OfflineCard({
         </p>
         <div className="text-right w-full">
           <span className="text-[10px] sm:text-xs text-white/60">
-            자세히 보기 →
+            {tr("자세히 보기 →")}
           </span>
         </div>
       </Link>
@@ -92,7 +95,7 @@ function OfflineCard({
       </p>
       <div className="text-right w-full">
         <span className="text-[10px] sm:text-xs text-white/60">
-          자세히 보기 →
+          {tr("자세히 보기 →")}
         </span>
       </div>
     </Link>
@@ -107,6 +110,7 @@ function generateRollingCount() {
 const INITIAL_ROLLING_COUNT = "10,000";
 
 export default function OfflinePage() {
+  const tr = useMessages(messages);
   const [totalParticipants, setTotalParticipants] = useState<number | null>(
     null
   );
@@ -180,7 +184,7 @@ export default function OfflinePage() {
             target="_blank"
             rel="noopener noreferrer"
             className="hover:opacity-80 transition-opacity"
-            aria-label="인스타그램"
+            aria-label={tr("인스타그램")}
           >
             <svg
               className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 text-white"
@@ -196,16 +200,16 @@ export default function OfflinePage() {
         <div className="text-center space-y-2 animate-fade-in-up px-4 mb-16">
           {/* 모바일: 줄바꿈 포함 */}
           <h1 className="sm:hidden text-xl font-bold text-white break-keep">
-            어디서도 경험하지 못한
+            {tr("어디서도 경험하지 못한")}
             <br />
-            특별한 콘텐츠로 가까워지는 곳
+            {tr("특별한 콘텐츠로 가까워지는 곳")}
           </h1>
           {/* 작은 태블릿 + 데스크톱: 줄바꿈 없음 */}
           <h1 className="hidden sm:block text-xl sm:text-2xl md:text-2xl lg:text-3xl font-bold text-white break-keep">
-            어디서도 경험하지 못한 특별한 콘텐츠로 가까워지는 곳
+            {tr("어디서도 경험하지 못한 특별한 콘텐츠로 가까워지는 곳")}
           </h1>
           <p className="text-base md:text-lg text-gray-300 font-medium break-keep">
-            지금까지{" "}
+            {tr("지금까지")}{" "}
             <span
               className={`inline-block min-w-[5ch] font-bold tabular-nums ${
                 totalParticipants === null
@@ -213,9 +217,9 @@ export default function OfflinePage() {
                   : "animate-blink"
               }`}
             >
-              {formattedCount}명
+              {formattedCount}{tr("명")}
             </span>
-            이 함께했어요
+            {tr("이 함께했어요")}
           </p>
         </div>
 
@@ -225,11 +229,11 @@ export default function OfflinePage() {
           <div className="md:hidden pb-20">
             <div className="w-full">
               <OfflineCard
-                title="일일남매"
-                schedule="매주 금~일요일"
-                description={`매력쟁이들 사이에 내 남매가?!\n'일일'남매와 혈육 케미 찐친 되기`}
+                title={tr("일일남매")}
+                schedule={tr("매주 금~일요일")}
+                description={tr("매력쟁이들 사이에 내 남매가?!\n'일일'남매와 혈육 케미 찐친 되기")}
                 imageSrc="/ssobig_assets/socialing/poster_일일남매.png"
-                imageAlt="일일남매 포스터"
+                imageAlt={tr("일일남매 포스터")}
                 sizes="100vw"
                 href="/offline/11namme"
               />
@@ -263,11 +267,11 @@ export default function OfflinePage() {
           {/* 큰 태블릿 + 데스크톱: 3열 그리드 (>= 768px) */}
           <div className="hidden md:grid md:grid-cols-2 gap-8 md:gap-12 pb-20 md:pb-32">
             <OfflineCard
-              title="일일남매"
-              schedule="매주 금~일요일"
-              description={`매력쟁이들 사이에 내 남매가?!\n'일일'남매와 혈육 케미 찐친 되기`}
+              title={tr("일일남매")}
+              schedule={tr("매주 금~일요일")}
+              description={tr("매력쟁이들 사이에 내 남매가?!\n'일일'남매와 혈육 케미 찐친 되기")}
               imageSrc="/ssobig_assets/socialing/poster_일일남매.png"
-              imageAlt="일일남매 포스터"
+              imageAlt={tr("일일남매 포스터")}
               sizes="33vw"
               href="/offline/11namme"
             />

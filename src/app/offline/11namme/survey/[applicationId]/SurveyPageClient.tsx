@@ -1,5 +1,8 @@
 "use client";
 
+import { formatSession } from "@/utils/sessionCopy";
+import { useMessages, useSiteLocale } from "@/utils/siteLocale";
+import messages from "@/messages/survey";
 import { useEffect, useState } from "react";
 
 type SurveyContext = {
@@ -123,13 +126,13 @@ function isDummySurveyToken(token: string) {
   );
 }
 
-function formatSubmittedAt(value?: string | null) {
+function formatSubmittedAt(locale: string, value?: string | null) {
   if (!value) return "";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
 
-  return new Intl.DateTimeFormat("ko-KR", {
+  return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -138,7 +141,7 @@ function formatSubmittedAt(value?: string | null) {
   }).format(date);
 }
 
-function formatSchedule(schedule?: string | null, scheduleDateTime?: string | null) {
+function formatSchedule(locale: string, schedule?: string | null, scheduleDateTime?: string | null) {
   if (schedule?.trim()) {
     return schedule;
   }
@@ -152,7 +155,7 @@ function formatSchedule(schedule?: string | null, scheduleDateTime?: string | nu
     return "";
   }
 
-  return new Intl.DateTimeFormat("ko-KR", {
+  return new Intl.DateTimeFormat(locale, {
     month: "long",
     day: "numeric",
     weekday: "short",
@@ -288,6 +291,8 @@ function Section({
 export default function SurveyPageClient({
   surveyToken,
 }: SurveyPageClientProps) {
+  const [locale] = useSiteLocale();
+  const tr = useMessages(messages);
   const isDummySurvey = isDummySurveyToken(surveyToken);
   const [context, setContext] = useState<SurveyContext | null>(
     isDummySurvey ? DUMMY_SURVEY_CONTEXT : null
@@ -356,6 +361,7 @@ export default function SurveyPageClient({
   }, [isDummySurvey, surveyToken]);
 
   const scheduleLabel = formatSchedule(
+    locale,
     context?.schedule,
     context?.scheduleDateTime
   );
@@ -540,7 +546,7 @@ export default function SurveyPageClient({
       setShowReviewIncentive(shouldShowReviewIncentive);
     } catch (error) {
       setSubmitError(
-        error instanceof Error ? error.message : "설문 제출에 실패했습니다."
+        error instanceof Error ? error.message : tr("설문 제출에 실패했습니다.")
       );
     } finally {
       setIsSubmitting(false);
@@ -553,9 +559,9 @@ export default function SurveyPageClient({
         <div className="mx-auto flex min-h-screen max-w-3xl items-center px-5 py-16">
           <div className="w-full rounded-[32px] border border-white/10 bg-white/[0.04] p-8 text-center shadow-[0_24px_80px_rgba(0,0,0,0.28)]">
             <div className="mx-auto mb-5 h-12 w-12 animate-spin rounded-full border-2 border-white/10 border-t-[#FF7A59]" />
-            <p className="text-lg font-medium text-white">설문 정보를 불러오는 중입니다.</p>
+            <p className="text-lg font-medium text-white">{tr("설문 정보를 불러오는 중입니다.")}</p>
             <p className="mt-2 text-sm text-white/55">
-              잠시만 기다려 주세요.
+              {tr("잠시만 기다려 주세요.")}
             </p>
           </div>
         </div>
@@ -572,10 +578,10 @@ export default function SurveyPageClient({
               Survey Unavailable
             </p>
             <h1 className="mt-3 text-3xl font-semibold text-white">
-              설문 링크를 확인해 주세요
+              {tr("설문 링크를 확인해 주세요")}
             </h1>
             <p className="mt-4 whitespace-pre-line text-base leading-7 text-white/70">
-              {loadError || "유효한 설문 정보를 찾지 못했습니다."}
+              {tr(loadError || "유효한 설문 정보를 찾지 못했습니다.")}
             </p>
           </div>
         </div>
@@ -601,28 +607,28 @@ export default function SurveyPageClient({
             ssobig OFFLINE
           </p>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-white md:text-5xl">
-            일일남매 설문조사
+            {tr("일일남매 설문조사")}
           </h1>
           <p className="mt-4 break-keep text-base leading-7 text-white/72 md:text-lg">
-            {context.customerName ? `${context.customerName}님, ` : ""}
-            일일남매 경험을 더 좋아지게 만들 수 있도록 솔직한 의견을 부탁드려요.
+            {context.customerName ? `${tr(context.customerName)}${locale === "ko" ? "님" : ""}, ` : ""}
+            {tr("일일남매 경험을 더 좋아지게 만들 수 있도록 솔직한 의견을 부탁드려요.")}
           </p>
 
           <div className="mt-6 grid gap-3 md:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
-              <p className="text-xs text-white/45">응답 링크</p>
-              <p className="mt-2 text-sm font-medium text-white">개인 전용 링크</p>
+              <p className="text-xs text-white/45">{tr("응답 링크")}</p>
+              <p className="mt-2 text-sm font-medium text-white">{tr("개인 전용 링크")}</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
-              <p className="text-xs text-white/45">참여자</p>
+              <p className="text-xs text-white/45">{tr("참여자")}</p>
               <p className="mt-2 text-sm font-medium text-white">
-                {context.customerName || context.phoneMasked || "확인 완료"}
+                {tr(context.customerName || context.phoneMasked || "확인 완료")}
               </p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
-              <p className="text-xs text-white/45">회차</p>
+              <p className="text-xs text-white/45">{tr("회차")}</p>
               <p className="mt-2 text-sm font-medium text-white">
-                {scheduleLabel || "일일남매"}
+                {formatSession(tr(scheduleLabel || "일일남매"), locale)}
               </p>
             </div>
           </div>
@@ -635,14 +641,14 @@ export default function SurveyPageClient({
                 Submitted
               </p>
               <h2 className="mt-3 text-3xl font-semibold text-white">
-                설문이 제출되었습니다
+                {tr("설문이 제출되었습니다")}
               </h2>
               <p className="mt-4 break-keep text-base leading-7 text-white/72">
-                응답해 주셔서 감사합니다. 같은 신청 건으로는 한 번만 제출할 수 있어요.
+                {tr("응답해 주셔서 감사합니다. 같은 신청 건으로는 한 번만 제출할 수 있어요.")}
               </p>
-              {formatSubmittedAt(submittedAt || context.submittedAt) ? (
+              {formatSubmittedAt(locale, submittedAt || context.submittedAt) ? (
                 <p className="mt-5 text-sm text-white/50">
-                  제출 시각: {formatSubmittedAt(submittedAt || context.submittedAt)}
+                  {tr("제출 시각:")}{" "}{formatSubmittedAt(locale, submittedAt || context.submittedAt)}
                 </p>
               ) : null}
             </section>
@@ -655,21 +661,19 @@ export default function SurveyPageClient({
                       Review Gift
                     </p>
                     <h3 className="mt-3 break-keep text-2xl font-semibold text-white md:text-3xl">
-                      리뷰 인증하고 30% 할인 쿠폰 받기
+                      {tr("리뷰 인증하고 30% 할인 쿠폰 받기")}
                     </h3>
                     <p className="mt-3 break-keep text-sm leading-6 text-white/68 md:text-base md:leading-7">
-                      일일남매가 좋았다면 네이버에 짧은 후기를 남겨주세요.
-                      작성 화면을 캡처해 채널톡으로 보내주시면 확인 후
-                      일일남매 30% 할인 쿠폰을 보내드립니다.
+                      {tr("일일남매가 좋았다면 네이버에 짧은 후기를 남겨주세요. 작성 화면을 캡처해 채널톡으로 보내주시면 확인 후 일일남매 30% 할인 쿠폰을 보내드립니다.")}
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-6 grid gap-3 text-sm text-white/72 md:grid-cols-3">
                   {[
-                    "네이버 리뷰 작성",
-                    "작성 화면 캡처",
-                    "채널톡으로 전송",
+                    tr("네이버 리뷰 작성"),
+                    tr("작성 화면 캡처"),
+                    tr("채널톡으로 전송"),
                   ].map((step, index) => (
                     <div
                       key={step}
@@ -690,14 +694,14 @@ export default function SurveyPageClient({
                     rel="noopener noreferrer"
                     className="flex min-h-14 items-center justify-center rounded-2xl bg-[#FF7A59] px-5 text-center text-sm font-semibold text-white transition hover:brightness-105"
                   >
-                    네이버 리뷰 쓰기
+                    {tr("네이버 리뷰 쓰기")}
                   </a>
                   <button
                     type="button"
                     onClick={openChannelTalkForReviewScreenshot}
                     className="flex min-h-14 items-center justify-center rounded-2xl border border-white/14 bg-white/[0.05] px-5 text-sm font-semibold text-white transition hover:border-white/28 hover:bg-white/[0.08]"
                   >
-                    인증샷 보내고 30% 할인 쿠폰 받기
+                    {tr("인증샷 보내고 30% 할인 쿠폰 받기")}
                   </button>
                 </div>
               </section>
@@ -707,8 +711,8 @@ export default function SurveyPageClient({
           <form className="space-y-5" onSubmit={handleSubmit}>
             <Section
               step="Q1"
-              title="일일남매 경험에 전반적으로 얼마나 만족하셨나요?"
-              description="1점은 매우 아쉬움, 10점은 매우 만족입니다."
+              title={tr("일일남매 경험에 전반적으로 얼마나 만족하셨나요?")}
+              description={tr("1점은 매우 아쉬움, 10점은 매우 만족입니다.")}
             >
               <div className="grid grid-cols-5 gap-3 md:grid-cols-10">
                 {TEN_POINT_SCORE_VALUES.map((value) => (
@@ -726,15 +730,15 @@ export default function SurveyPageClient({
                 ))}
               </div>
               <div className="mt-3 flex justify-between text-xs text-white/45">
-                <span>매우 아쉬움</span>
-                <span>매우 만족</span>
+                <span>{tr("매우 아쉬움")}</span>
+                <span>{tr("매우 만족")}</span>
               </div>
             </Section>
 
             <Section
               step="Q2"
-              title="오늘 콘텐츠 중 좋았던 건 무엇이었나요?"
-              description="1~3개까지 편하게 선택해 주세요!"
+              title={tr("오늘 콘텐츠 중 좋았던 건 무엇이었나요?")}
+              description={tr("1~3개까지 편하게 선택해 주세요!")}
             >
               <div className="grid gap-3 md:grid-cols-2">
                 {LIKED_FACTOR_OPTIONS.map((option) => {
@@ -742,7 +746,7 @@ export default function SurveyPageClient({
                   return (
                     <ChoiceChip
                       key={option}
-                      label={option}
+                      label={tr(option)}
                       selected={selected}
                       disabled={
                         !selected &&
@@ -762,7 +766,7 @@ export default function SurveyPageClient({
                       likedFactorOther: event.target.value,
                     }))
                   }
-                  placeholder="좋았던 다른 순간이 있다면 적어 주세요"
+                  placeholder={tr("좋았던 다른 순간이 있다면 적어 주세요")}
                   className="mt-4 h-28 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/28 focus:border-[#FF7A59]"
                 />
               ) : null}
@@ -770,14 +774,14 @@ export default function SurveyPageClient({
 
             <Section
               step="Q3"
-              title="아쉽거나 더 좋아지면 좋겠다고 느낀 부분"
-              description="없다면 '특별히 없음'을 선택해 주세요."
+              title={tr("아쉽거나 더 좋아지면 좋겠다고 느낀 부분")}
+              description={tr("없다면 '특별히 없음'을 선택해 주세요.")}
             >
               <div className="grid gap-3 md:grid-cols-2">
                 {IMPROVEMENT_POINT_OPTIONS.map((option) => (
                   <ChoiceChip
                     key={option}
-                    label={option}
+                    label={tr(option)}
                     selected={form.improvementPoints.includes(option)}
                     onClick={() => handleMultiSelect("improvementPoints", option)}
                   />
@@ -796,8 +800,8 @@ export default function SurveyPageClient({
                     form.improvementPoints.includes(
                         CONTENT_EXPLANATION_ISSUE_OPTION
                       )
-                      ? "어떤 콘텐츠 설명이 어려웠는지 적어 주세요"
-                      : "더 좋아지면 좋겠는 다른 부분이 있다면 적어 주세요"
+                      ? tr("어떤 콘텐츠 설명이 어려웠는지 적어 주세요")
+                      : tr("더 좋아지면 좋겠는 다른 부분이 있다면 적어 주세요")
                   }
                   className="mt-4 h-28 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/28 focus:border-[#FF7A59]"
                 />
@@ -806,14 +810,14 @@ export default function SurveyPageClient({
 
             <Section
               step="Q4"
-              title="다음에 또 온다면 어떤 회차가 끌리나요?"
-              description="관심 있는 회차를 편하게 골라주세요."
+              title={tr("다음에 또 온다면 어떤 회차가 끌리나요?")}
+              description={tr("관심 있는 회차를 편하게 골라주세요.")}
             >
               <div className="grid gap-3">
                 {FUTURE_SESSION_OPTIONS.map((option) => (
                   <ChoiceChip
                     key={option}
-                    label={option}
+                    label={tr(option)}
                     selected={form.futureSessionPreferences.includes(option)}
                     onClick={() =>
                       handleMultiSelect("futureSessionPreferences", option)
@@ -825,8 +829,8 @@ export default function SurveyPageClient({
 
             <Section
               step="Q5"
-              title="친구에게 소개한다면 뭐라고 말하고 싶나요?"
-              description="짧게 적어도 좋고, 비워두셔도 괜찮습니다."
+              title={tr("친구에게 소개한다면 뭐라고 말하고 싶나요?")}
+              description={tr("짧게 적어도 좋고, 비워두셔도 괜찮습니다.")}
             >
               <textarea
                 value={form.friendIntroText}
@@ -836,15 +840,15 @@ export default function SurveyPageClient({
                     friendIntroText: event.target.value,
                   }))
                 }
-                placeholder="예: 혼자 가도 어색하지 않았고, 여러 사람과 자연스럽게 대화할 수 있었어."
+                placeholder={tr("예: 혼자 가도 어색하지 않았고, 여러 사람과 자연스럽게 대화할 수 있었어.")}
                 className="h-36 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-4 text-sm leading-6 text-white outline-none transition placeholder:text-white/28 focus:border-[#FF7A59]"
               />
             </Section>
 
             <Section
               step="Q6"
-              title="마지막으로 남기고 싶은 말이 있다면 적어주세요."
-              description="좋았던 점, 아쉬웠던 점 모두 편하게 남겨주세요."
+              title={tr("마지막으로 남기고 싶은 말이 있다면 적어주세요.")}
+              description={tr("좋았던 점, 아쉬웠던 점 모두 편하게 남겨주세요.")}
             >
               <textarea
                 value={form.finalOpinionText}
@@ -854,14 +858,14 @@ export default function SurveyPageClient({
                     finalOpinionText: event.target.value,
                   }))
                 }
-                placeholder="운영팀에게 전하고 싶은 말을 자유롭게 적어 주세요."
+                placeholder={tr("운영팀에게 전하고 싶은 말을 자유롭게 적어 주세요.")}
                 className="h-44 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-4 text-sm leading-6 text-white outline-none transition placeholder:text-white/28 focus:border-[#FF7A59]"
               />
             </Section>
 
             {submitError ? (
               <div className="whitespace-pre-line rounded-2xl border border-[#FF7A59]/25 bg-[#120C0A] px-4 py-3 text-sm leading-6 text-[#FFD3C4]">
-                {submitError}
+                {submitError.split("\n").map(tr).join("\n")}
               </div>
             ) : null}
 
@@ -870,7 +874,7 @@ export default function SurveyPageClient({
               disabled={isSubmitting}
               className="flex min-h-14 w-full items-center justify-center rounded-2xl bg-[#FF7A59] px-6 text-base font-semibold text-white transition hover:brightness-105 disabled:cursor-wait disabled:bg-[#7F4A3A] disabled:text-white/70"
             >
-              {isSubmitting ? "응답 제출 중..." : "설문 제출하기"}
+              {isSubmitting ? tr("응답 제출 중...") : tr("설문 제출하기")}
             </button>
           </form>
         )}

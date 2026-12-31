@@ -1,5 +1,9 @@
 "use client";
 
+import { useMessages, useSiteLocale } from "@/utils/siteLocale";
+import EventGuide from "../EventGuide";
+import { formatSession } from "@/utils/sessionCopy";
+import messages from "@/messages/offline";
 import Image from "next/image";
 import Script from "next/script";
 import { useState, useEffect } from "react";
@@ -64,6 +68,8 @@ const FAQItem = ({
 };
 
 const ManitoPage = () => {
+  const [locale] = useSiteLocale();
+  const tr = useMessages(messages);
   const [scheduleData, setScheduleData] = useState<ScheduleItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdateTime, setLastUpdateTime] = useState<string>("");
@@ -209,18 +215,18 @@ const ManitoPage = () => {
             <span
               className={`font-medium md:font-semibold text-sm md:text-base text-black whitespace-nowrap ${textOpacity}`}
             >
-              {schedule.date}
+              {formatSession(schedule.date, locale)}
             </span>
             <span
               className={`font-bold text-sm md:text-base text-black ${textOpacity}`}
             >
-              {schedule.title}
+              {formatSession(schedule.title, locale)}
             </span>
           </div>
           <span
             className={`font-light text-xs md:text-sm text-black/70 ml-3 whitespace-nowrap ${textOpacity}`}
           >
-            {schedule.applicants.total}/{schedule.maxCapacity}명
+            {schedule.applicants.total}/{schedule.maxCapacity}{tr("명")}
           </span>
         </div>
         <div className="px-3 md:px-4">
@@ -263,7 +269,7 @@ const ManitoPage = () => {
         <div className="fixed inset-0 -z-10">
           <Image
             src="/ssobig_assets/lovebuddies/hero-main.jpg"
-            alt="알파 마니또 배경"
+            alt={tr("알파 마니또 배경")}
             fill
             style={{ objectFit: "cover", objectPosition: "center" }}
             priority
@@ -280,36 +286,38 @@ const ManitoPage = () => {
           {/* 상세 1 + 스케줄 + 상세 2 그룹 */}
           <div className="w-full md:rounded-3xl overflow-hidden md:shadow-lg">
             {/* Product Detail 1 */}
-            <Image
-              src="/ssobig_assets/lovebuddies/alpha/poster.jpg"
-              alt="알파 마니또 상세 이미지 1"
-              width={1920}
-              height={1080}
-              className="w-full h-auto block leading-[0]"
-              priority
-              style={{ display: "block", margin: 0, padding: 0 }}
-            />
+            <EventGuide event="manito" cover>
+              <Image
+                src="/ssobig_assets/lovebuddies/alpha/poster.jpg"
+                alt={tr("알파 마니또 상세 이미지 1")}
+                width={1920}
+                height={1080}
+                className="w-full h-auto block leading-[0]"
+                priority
+                style={{ display: "block", margin: 0, padding: 0 }}
+              />
+            </EventGuide>
 
             {/* 알파 마니또 스케줄 박스 */}
             <div className="w-full">
               <div className="bg-[#F2F2F2] p-4 md:px-6 md:py-7">
                 <h2 className="text-xl md:text-2xl font-bold text-center text-black mb-3 md:mb-4">
-                  💌 알파 마니또 스케줄
+                  {tr("💌 알파 마니또 스케줄")}
                 </h2>
 
                 {/* 가격 및 범례 */}
                 <div className="flex gap-2 md:gap-3 justify-between items-center mb-4 md:mb-6 px-3 md:px-4">
                   <div className="text-sm md:text-base font-semibold text-black">
-                    참가비 : 30,000원 (온라인)
+                    {tr("참가비 : 30,000원 (온라인)")}
                   </div>
                   <div className="flex gap-2 md:gap-3">
                     <div className="flex items-center space-x-1 md:space-x-2 px-2 md:px-3 py-1 md:py-1.5 rounded-full text-xs md:text-sm border border-black/10 bg-[#FF69B4]/15">
                       <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-[#FF69B4]" />
-                      <span className="text-black/80">여자</span>
+                      <span className="text-black/80">{tr("여자")}</span>
                     </div>
                     <div className="flex items-center space-x-1 md:space-x-2 px-2 md:px-3 py-1 md:py-1.5 rounded-full text-xs md:text-sm border border-black/10 bg-[#4A90E2]/15">
                       <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-[#4A90E2]" />
-                      <span className="text-black/80">남자</span>
+                      <span className="text-black/80">{tr("남자")}</span>
                     </div>
                   </div>
                 </div>
@@ -318,11 +326,11 @@ const ManitoPage = () => {
                 <div>
                   {isLoading ? (
                     <div className="flex items-center justify-center py-6 text-black/60 text-sm md:text-base">
-                      📅 스케줄 정보를 불러오는 중...
+                      {tr("📅 스케줄 정보를 불러오는 중...")}
                     </div>
                   ) : scheduleData.length === 0 ? (
                     <div className="flex items-center justify-center py-6 text-black/60 text-sm md:text-base">
-                      📅 현재 예정된 스케줄이 없습니다
+                      {tr("📅 현재 예정된 스케줄이 없습니다")}
                     </div>
                   ) : (
                     scheduleData.map((schedule, index) => (
@@ -341,63 +349,70 @@ const ManitoPage = () => {
             </div>
 
             {/* Product Detail 2 */}
-            <Image
-              src="/ssobig_assets/lovebuddies/alpha/gallery-01.webp"
-              alt="알파 마니또 상세 이미지 2"
-              width={1920}
-              height={1080}
-              className="w-full h-auto block leading-[0]"
-              style={{ display: "block", margin: 0, padding: 0 }}
-            />
+            <EventGuide event="manito">
+              <Image
+                src="/ssobig_assets/lovebuddies/alpha/gallery-01.webp"
+                alt={tr("알파 마니또 상세 이미지 2")}
+                width={1920}
+                height={1080}
+                className="w-full h-auto block leading-[0]"
+                style={{ display: "block", margin: 0, padding: 0 }}
+              />
 
-            {/* Product Detail 3 */}
-            <Image
-              src="/ssobig_assets/lovebuddies/alpha/gallery-02.webp"
-              alt="알파 마니또 상세 이미지 3"
-              width={1920}
-              height={1080}
-              className="w-full h-auto block leading-[0]"
-              style={{ display: "block", margin: 0, padding: 0 }}
-            />
+              {/* Product Detail 3 */}
+              <Image
+                src="/ssobig_assets/lovebuddies/alpha/gallery-02.webp"
+                alt={tr("알파 마니또 상세 이미지 3")}
+                width={1920}
+                height={1080}
+                className="w-full h-auto block leading-[0]"
+                style={{ display: "block", margin: 0, padding: 0 }}
+              />
+            </EventGuide>
 
             {/* FAQ 섹션 */}
             <div className="w-full bg-[#EDEBF6] px-6 py-4 md:px-9 md:py-7 pb-24 md:pb-28">
               <h2 className="text-xl font-bold text-center text-black mb-4">
-                💌 자주 묻는 질문
+                {tr("💌 자주 묻는 질문")}
               </h2>
 
               <div className="space-y-0">
                 {[
                   {
                     question: "[알파 마니또]는 어떻게 신청하나요?",
+                    translatedAnswer: tr("[알파 마니또]는 어떻게 신청하나요? 답변"),
                     answer:
                       "페이지 하단의 <알파마니또 신청하기> 버튼을 클릭하고<br/>양식에 맞춰 답변을 제출해주시면 됩니다!<br/>신청 후 발송되는 안내 문자에 따라 결제까지 마쳐주셔야 최종 신청 완료이니,<br/><strong style='background-color: #FF69B4; color: white; padding: 2px 4px; border-radius: 4px;'>꼭 안내 문자 확인 후 결제 부탁드립니다!</strong>",
                   },
                   {
                     question: "[알파 마니또]는 무엇인가요?",
+                    translatedAnswer: tr("[알파 마니또]는 무엇인가요? 답변"),
                     answer:
                       "알파 마니또는 일일남매 상위 TOP3만 참여 가능한 특별한 이벤트입니다.<br/>5일간 온라인으로 진행되며, 내 마니또와 설레이는 첫만남을 가질 수 있어요!<br/>일일남매에서 좋은 성과를 거둔 분들만 참여할 수 있는 프리미엄 이벤트입니다.",
                   },
                   {
                     question: "[알파 마니또] 참가 자격은 어떻게 되나요?",
+                    translatedAnswer: tr("[알파 마니또] 참가 자격은 어떻게 되나요? 답변"),
                     answer:
                       "일일남매 상위 TOP3에 랭크된 분들만 참여 가능합니다.<br/>일일남매에서 좋은 성과를 거두신 분들께 제공되는 특별한 기회예요!",
                   },
                   {
                     question: "[알파 마니또] 지각시 참여가 어렵나요?",
+                    translatedAnswer: tr("[알파 마니또] 지각시 참여가 어렵나요? 답변"),
                     answer:
                       "알파 마니또는 5일간 진행되는 프로그램입니다.<br/>시작일 이후에는 참여가 어려울 수 있으니<br/><strong style='background-color: #FF69B4; color: white; padding: 2px 4px; border-radius: 4px;'>시작일에 맞춰 참여 부탁드립니다!</strong>",
                   },
                   {
                     question: "모임 공지와 진행 방식은 어떻게 확인하나요?",
+                    translatedAnswer: tr("모임 공지와 진행 방식은 어떻게 확인하나요? 답변"),
                     answer:
                       "알파 마니또는 전용 웹앱을 통해 진행됩니다.<br/>모임 전용 웹앱 링크에 접속하시면 공지 및 진행 방식을 확인하실 수 있으니<br/>꼭 접속 후 확인 부탁드립니다!<br/>모임 링크는 시작일 전날 일괄 전송드리고 있습니다 :)",
                   },
                 ].map((faq, index) => (
                   <FAQItem
                     key={index}
-                    question={faq.question}
-                    answer={faq.answer}
+                    question={tr(faq.question)}
+                    answer={locale === "ko" ? faq.answer : faq.translatedAnswer}
                   />
                 ))}
               </div>
@@ -417,7 +432,7 @@ const ManitoPage = () => {
               buttonType="alpha_main_cta"
               destination="smore_form"
             >
-              알파마니또 신청하기 💌
+              {tr("알파마니또 신청하기 💌")}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-5 w-5 ml-2"

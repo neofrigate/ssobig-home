@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessages, usePlayroomHref } from "@/utils/siteLocale";
+import messages from "@/messages/common";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
@@ -21,6 +23,8 @@ const bestcutImages = [
 ];
 
 export default function Home() {
+  const tr = useMessages(messages);
+  const playroomHref = usePlayroomHref();
   const sliderRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const animationFrameRef = useRef<number | null>(null);
@@ -198,27 +202,27 @@ export default function Home() {
         <div className="flex-1 flex items-center justify-center py-2 sm:py-3 md:py-4 lg:py-6 xl:py-8">
           <div className="relative z-10 text-center px-4 md:px-6 max-w-4xl">
             <h1 className="text-[26px] sm:text-[34px] md:text-[36px] lg:text-[40px] xl:text-[52px] font-bold text-black mb-1 sm:mb-1.5 md:mb-2 lg:mb-2.5 leading-tight">
-              2명의 소중한 시간부터
+              {tr("2명의 소중한 시간부터")}
               <br />
-              100명의 특별한 순간까지
+              {tr("100명의 특별한 순간까지")}
             </h1>
             <p className="text-[13px] sm:text-[15px] md:text-base lg:text-lg text-black mb-2 sm:mb-2.5 md:mb-3 lg:mb-4 xl:mb-5 leading-relaxed">
-              핸드폰 하나로 시작하는 검증된 재미
+              {tr("핸드폰 하나로 시작하는 검증된 재미")}
               <br />
-              언제 어디서나 함께 즐길 수 있는 특별한 콘텐츠
+              {tr("언제 어디서나 함께 즐길 수 있는 특별한 콘텐츠")}
             </p>
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-2.5 md:gap-3 lg:gap-3 justify-center">
               <Link
-                href="/playroom"
+                href={playroomHref}
                 className="bg-black text-white px-5 sm:px-6 md:px-5 lg:px-6 xl:px-7 py-2 sm:py-2.5 md:py-2.5 lg:py-3 xl:py-3.5 text-[13px] sm:text-[15px] md:text-[15px] lg:text-base xl:text-lg font-semibold hover:bg-gray-800 transition-colors rounded-full"
               >
-                추리게임 콘텐츠 구경하기
+                {tr("추리게임 콘텐츠 구경하기")}
               </Link>
               <Link
                 href="/offline"
                 className="border border-black text-black px-5 sm:px-6 md:px-5 lg:px-6 xl:px-7 py-2 sm:py-2.5 md:py-2.5 lg:py-3 xl:py-3.5 text-[13px] sm:text-[15px] md:text-[15px] lg:text-base xl:text-lg font-semibold hover:bg-black hover:text-white transition-colors rounded-full"
               >
-                대규모 콘텐츠로 새친구 사귀기
+                {tr("대규모 콘텐츠로 새친구 사귀기")}
               </Link>
             </div>
           </div>

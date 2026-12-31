@@ -1,11 +1,22 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { getSiteLocaleInfo, readStoredLocale, type SiteLocale } from "@/utils/siteLocale";
+
 export default function GlobalError({
 }: {
   error: Error & { digest?: string };
 }) {
+  const [locale, setLocale] = useState<SiteLocale>("ko");
+  useEffect(() => setLocale(readStoredLocale() ?? "ko"), []);
+  const [title, message, retry] = {
+    ko: ["문제가 발생했습니다", "페이지를 불러오는 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "새로고침"],
+    en: ["Something went wrong", "We couldn’t load this page. Please try again later.", "Reload"],
+    ja: ["エラーが発生しました", "ページを読み込めませんでした。しばらくしてからお試しください。", "再読み込み"],
+    zh: ["出现错误", "页面加载失败，请稍后重试。", "刷新"],
+  }[locale];
   return (
-    <html>
+    <html lang={getSiteLocaleInfo(locale).htmlLang}>
       <body>
         <main
           style={{
@@ -21,10 +32,10 @@ export default function GlobalError({
         >
           <div style={{ maxWidth: "420px", textAlign: "center" }}>
             <h1 style={{ fontSize: "24px", fontWeight: 700, marginBottom: "12px" }}>
-              문제가 발생했습니다
+              {title}
             </h1>
             <p style={{ fontSize: "15px", lineHeight: 1.6, marginBottom: "20px" }}>
-              페이지를 불러오는 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.
+              {message}
             </p>
             <button
               type="button"
@@ -40,7 +51,7 @@ export default function GlobalError({
                 fontWeight: 600,
               }}
             >
-              새로고침
+              {retry}
             </button>
           </div>
         </main>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useApplicationCopy } from "@/utils/sessionCopy";
 import Image from "next/image";
 
 interface ApplyStepShellProps {
@@ -33,6 +34,7 @@ export default function ApplyStepShell({
   onBack,
   children,
 }: ApplyStepShellProps) {
+  const tr = useApplicationCopy();
   const progressPercent = (currentStep / totalSteps) * 100;
   const isPageMode = mode === "page";
   // Keep the final button below the number, even on short screens.
@@ -64,7 +66,7 @@ export default function ApplyStepShell({
           shouldFixNav ? "pb-28" : "pb-6"
         }`;
 
-  const nextLabel = confirmPhone ? "확인하고 신청 완료" : isLastStep ? "신청 완료" : "다음";
+  const nextLabel = confirmPhone ? tr("확인하고 신청 완료") : isLastStep ? tr("신청 완료") : tr("다음");
 
   const navigation = !hideNav && (
     <div className={navClassName}>
@@ -73,7 +75,7 @@ export default function ApplyStepShell({
           type="button"
           onClick={onBack}
           className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-white [touch-action:manipulation]"
-          aria-label="이전 단계"
+          aria-label={tr("이전 단계")}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -96,7 +98,7 @@ export default function ApplyStepShell({
           onClick={onNext}
           className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#FF6B9F] text-base font-bold text-white disabled:bg-[#FF6B9F]/40 disabled:text-white/50 [touch-action:manipulation]"
         >
-          {isSubmitting ? "제출하는 중..." : nextLabel}
+          {isSubmitting ? tr("제출하는 중...") : nextLabel}
         </button>
       </div>
     </div>
@@ -130,7 +132,7 @@ export default function ApplyStepShell({
         <div className="mx-auto flex w-full max-w-[520px] items-start justify-between px-5 pt-4 pb-3">
           <Image
             src="/ssobig_assets/lovebuddies/11namme-logo.png"
-            alt="일일남매"
+            alt={tr("일일남매")}
             width={300}
             height={120}
             className={`${isPageMode ? "h-20" : "h-24"} w-auto object-contain`}

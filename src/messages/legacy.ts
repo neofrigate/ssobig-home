@@ -1,0 +1,27 @@
+import type { Messages } from "@/utils/siteLocale";
+
+export default {
+  "게임오브 배경": { en: "Game Orb background", ja: "Game Orb 背景", zh: "Game Orb 背景" },
+  "게임오브 로고": { en: "Game Orb logo", ja: "Game Orb ロゴ", zh: "Game Orb 标志" },
+  "인스타그램으로 이동": { en: "Open Instagram", ja: "Instagramへ", zh: "前往 Instagram" },
+  "인스타그램 아이콘": { en: "Instagram", ja: "Instagram", zh: "Instagram" },
+  "Game Orb 게임오브": { en: "Game Orb", ja: "Game Orb", zh: "Game Orb" },
+  "TV 게임 예능 프로그램의 짜릿하고 지적인 게임들을 현실에서 더 재밌게 구현해내는 곳!": { en: "Play the most exciting strategy games from TV in real life.", ja: "テレビで見たスリリングな頭脳戦を実際に楽しめる場所です。", zh: "亲身体验电视综艺中紧张刺激的智力游戏。" },
+  "<더 지니어스>, <크라임씬>, <피의 게임>, <데블스 플랜>을 보며 느꼈던 두근거림과 감동을 일상의 만남 속에 불러와, 참가자들이 주인공이 되어보는 장을 만들고자 합니다.": { en: "Take the lead in games inspired by The Genius, Crime Scene, Bloody Game and The Devil’s Plan.", ja: "『ザ・ジーニアス』『クライムシーン』『血のゲーム』『悪魔の計略』の興奮を、今度はあなたが主役になって味わってください。", zh: "重温《天才》《犯罪现场》《血之游戏》和《魔鬼的计谋》的心跳时刻，这一次由你当主角。" },
+  "소셜지니어스 포스터": { en: "Social Genius poster", ja: "ソーシャルジーニアスのポスター", zh: "社交天才海报" },
+  "🎮 소셜지니어스": { en: "🎮 Social Genius", ja: "🎮 ソーシャルジーニアス", zh: "🎮 社交天才" },
+  "흥미진진한 게임 예능에 지금 바로 참여하세요": { en: "Join the game show now", ja: "今すぐゲームに挑戦", zh: "立即参加游戏综艺" },
+  "자세히 보기 →": { en: "Details →", ja: "詳しく見る →", zh: "查看详情 →" },
+  "게임오브 카톡방 포스터": { en: "Game Orb chat poster", ja: "チャットのポスター", zh: "群聊海报" },
+  "💬 게임오브 비밀 카톡방": { en: "💬 Game Orb private chat", ja: "💬 Game Orb 秘密のチャット", zh: "💬 Game Orb 私密群聊" },
+  "게임 애호가들과 함께하는 비밀 카톡방에 참여하세요": { en: "Chat with game fans on KakaoTalk", ja: "カカオトークでゲーム仲間と交流", zh: "加入游戏爱好者的 KakaoTalk 群" },
+  "참여하기 →": { en: "Join →", ja: "参加する →", zh: "加入 →" },
+  "모집중인 게임 라인업": { en: "Upcoming games", ja: "募集中のゲーム", zh: "正在招募的游戏" },
+  "불면증마피아": { en: "Insomnia Mafia", ja: "不眠症マフィア", zh: "失眠黑手党" },
+  "- 일정 준비중": { en: "– Dates coming soon", ja: "– 日程準備中", zh: "– 场次待定" },
+  "캠퍼스라이프": { en: "Campus Life", ja: "キャンパスライフ", zh: "校园生活" },
+  "이중스파이": { en: "Double Agent", ja: "ダブルスパイ", zh: "双重间谍" },
+  "소셜지니어스 배경": { en: "Social Genius background", ja: "ソーシャルジーニアス背景", zh: "社交天才背景" },
+  "빠니보틀과 함께하는 불면증 마피아": { en: "Insomnia Mafia with Pani Bottle", ja: "パニボトルと不眠症マフィア", zh: "和 Pani Bottle 一起玩失眠黑手党" },
+  "신청 마감": { en: "Registration closed", ja: "受付終了", zh: "报名截止" },
+} satisfies Messages;

@@ -1,3 +1,4 @@
+import { useApplicationCopy } from "@/utils/sessionCopy";
 import PhoneInput from "../PhoneInput";
 import { ChangeEvent } from "react";
 import { getDefaultDayNammeBirthYears } from "@/features/day-nammae/age";
@@ -46,6 +47,7 @@ export default function StepProfile({
   ageRangeLabel = "",
   showErrors,
 }: StepProfileProps) {
+  const tr = useApplicationCopy();
   const errors = showErrors
     ? {
         name: !formValues.name.trim(),
@@ -69,11 +71,11 @@ export default function StepProfile({
   return (
     <div className="space-y-5 rounded-2xl border border-[#2c2024] bg-[#1b1416] p-4">
       <div>
-        <div className="text-sm font-semibold text-white/80">이름</div>
+        <div className="text-sm font-semibold text-white/80">{tr("이름")}</div>
         <input
           value={formValues.name}
           onChange={onValueChange("name")}
-          placeholder="이름을 입력하세요"
+          placeholder={tr("이름을 입력하세요")}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="words"
@@ -82,16 +84,16 @@ export default function StepProfile({
           className={inputClass(errors.name)}
         />
         {errors.name && (
-          <p className="mt-1 text-xs text-red-400">이름을 입력해주세요.</p>
+          <p className="mt-1 text-xs text-red-400">{tr("이름을 입력해주세요.")}</p>
         )}
       </div>
 
       <div data-day-nammae-field="birthYear">
         <div className="flex items-center justify-between gap-3">
-          <div className="text-sm font-semibold text-white/80">출생연도</div>
+          <div className="text-sm font-semibold text-white/80">{tr("출생연도")}</div>
           {ageRangeLabel && (
             <span className="rounded-full border border-[#8FD8FF]/25 bg-[#8FD8FF]/10 px-2.5 py-1 text-[11px] font-semibold text-[#BFEAFF]">
-              {ageRangeLabel}
+              {tr(ageRangeLabel)}
             </span>
           )}
         </div>
@@ -115,17 +117,17 @@ export default function StepProfile({
           })}
         </div>
         {errors.birthYear && (
-          <p className="mt-1 text-xs text-red-400">출생연도를 선택해주세요.</p>
+          <p className="mt-1 text-xs text-red-400">{tr("출생연도를 선택해주세요.")}</p>
         )}
       </div>
 
       <div>
-        <div className="text-sm font-semibold text-white/80">키</div>
+        <div className="text-sm font-semibold text-white/80">{tr("키")}</div>
         <input
           value={formValues.height}
           onChange={onValueChange("height")}
           inputMode="numeric"
-          placeholder="키를 입력하세요"
+          placeholder={tr("키를 입력하세요")}
           enterKeyHint="next"
           autoComplete="off"
           autoCorrect="off"
@@ -134,12 +136,12 @@ export default function StepProfile({
           className={inputClass(errors.height)}
         />
         {errors.height && (
-          <p className="mt-1 text-xs text-red-400">키를 입력해주세요.</p>
+          <p className="mt-1 text-xs text-red-400">{tr("키를 입력해주세요.")}</p>
         )}
       </div>
 
       <div>
-        <div className="text-sm font-semibold text-white/80">전화번호</div>
+        <div className="text-sm font-semibold text-white/80">{tr("전화번호")}</div>
         <PhoneInput
           name="day_nammae_phone"
           value={formValues.phone}
@@ -147,15 +149,15 @@ export default function StepProfile({
           enterKeyHint="next"
           showErrors={showErrors}
         />
-        <p className="mt-2 text-xs text-white/70">참가 안내를 받을 휴대폰 번호를 입력해 주세요.</p>
+        <p className="mt-2 text-xs text-white/70">{tr("참가 안내를 받을 휴대폰 번호를 입력해 주세요.")}</p>
       </div>
 
       <div>
-        <div className="text-sm font-semibold text-white/80">특징</div>
+        <div className="text-sm font-semibold text-white/80">{tr("특징")}</div>
         <textarea
           value={formValues.traits}
           onChange={onValueChange("traits")}
-          placeholder="ex - 웃상, MBTI는 ENFP, 여유로운 편"
+          placeholder={tr("ex - 웃상, MBTI는 ENFP, 여유로운 편")}
           rows={4}
           enterKeyHint="done"
           autoComplete="off"
@@ -168,13 +170,13 @@ export default function StepProfile({
           }`}
         />
         {errors.traits && (
-          <p className="mt-1 text-xs text-red-400">특징을 작성해주세요.</p>
+          <p className="mt-1 text-xs text-red-400">{tr("특징을 작성해주세요.")}</p>
         )}
       </div>
 
       <div data-day-nammae-field="acquisitionChannel">
         <div className="text-sm font-semibold text-white/80">
-          일일남매를 어디서 보고 신청하게 되셨나요?
+          {tr("일일남매를 어디서 보고 신청하게 되셨나요?")}
         </div>
         <div
           className={`mt-2 grid grid-cols-2 gap-2 rounded-xl ${
@@ -194,20 +196,20 @@ export default function StepProfile({
                     : "border-[#2c2024] bg-[#21161a] text-white/60"
                 }`}
               >
-                {option}
+                {tr(option)}
               </button>
             );
           })}
         </div>
         {errors.acquisitionChannel && (
-          <p className="mt-1 text-xs text-red-400">유입경로를 선택해주세요.</p>
+          <p className="mt-1 text-xs text-red-400">{tr("유입경로를 선택해주세요.")}</p>
         )}
         {formValues.acquisitionChannel === "기타" && (
           <div>
             <input
               value={formValues.acquisitionChannelOther}
               onChange={onValueChange("acquisitionChannelOther")}
-              placeholder="어디서 보셨는지 적어주세요"
+              placeholder={tr("어디서 보셨는지 적어주세요")}
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="sentences"
@@ -217,7 +219,7 @@ export default function StepProfile({
             />
             {errors.acquisitionChannelOther && (
               <p className="mt-1 text-xs text-red-400">
-                기타 경로를 입력해주세요.
+                {tr("기타 경로를 입력해주세요.")}
               </p>
             )}
           </div>

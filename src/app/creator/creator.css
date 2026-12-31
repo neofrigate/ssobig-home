@@ -229,3 +229,9 @@
   .creator-page .tbl.scroll th, .creator-page .tbl.scroll td { padding: 12px 14px; font-size: 14px; }
   .creator-page .tbl.scroll td:first-child { white-space: nowrap; }
 }
+
+.creator-page:lang(en) .gauge .stop.on .lab { white-space: normal; width: 58px; text-align: center; }
+.creator-page:lang(en) .gauge { height: 60px; }
+.creator-page:lang(en) .chips { flex-wrap: wrap; }
+.creator-page:lang(en) td.chips-cell { min-width: 185px; }
+.creator-page:lang(en) .tbl { overflow-x: auto; }

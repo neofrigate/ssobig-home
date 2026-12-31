@@ -1,3 +1,4 @@
+import { useApplicationCopy } from "@/utils/sessionCopy";
 import { useLayoutEffect, useRef } from "react";
 import { formatPhoneNumber, mobileDigits, phoneError } from "@/features/day-nammae/phone";
 
@@ -13,6 +14,7 @@ interface PhoneInputProps {
 export default function PhoneInput({
   name, value, onChange, showErrors, editing, enterKeyHint,
 }: PhoneInputProps) {
+  const tr = useApplicationCopy();
   const input = useRef<HTMLInputElement>(null);
   const caret = useRef<number | null>(null);
   const error = showErrors || mobileDigits(value).length >= 11 ? phoneError(value) : "";
@@ -35,7 +37,7 @@ export default function PhoneInput({
         autoFocus={editing}
         enterKeyHint={enterKeyHint}
         name={name}
-        aria-label={editing ? "수정할 전화번호" : "전화번호"}
+        aria-label={editing ? tr("수정할 전화번호") : tr("전화번호")}
         aria-invalid={!!error}
         aria-describedby={error ? `${name}-error` : undefined}
         placeholder="010-0000-0000"
@@ -57,7 +59,7 @@ export default function PhoneInput({
           editing ? "bg-[#170d12] text-xl font-bold" : "bg-[#21161a] text-base"
         } ${error ? "border-red-500" : editing ? "border-[#FF6B9F]" : "border-[#2c2024]"}`}
       />
-      {error && <p role="alert" id={`${name}-error`} className="mt-1 text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" id={`${name}-error`} className="mt-1 text-xs text-red-300">{tr(error)}</p>}
     </>
   );
 }

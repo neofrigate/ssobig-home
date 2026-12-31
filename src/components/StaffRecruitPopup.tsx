@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessages, useSiteLocale } from "@/utils/siteLocale";
+import messages from "@/messages/offline";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { event as trackEvent } from "@/utils/gtag";
@@ -31,6 +33,8 @@ function saveHiddenToday() {
 }
 
 export default function StaffRecruitPopup() {
+  const [locale] = useSiteLocale();
+  const tr = useMessages(messages);
   const [isOpen, setIsOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const applyButtonRef = useRef<HTMLButtonElement>(null);
@@ -127,14 +131,14 @@ export default function StaffRecruitPopup() {
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="일일남매 스태프 모집"
+        aria-label={tr("일일남매 스태프 모집")}
         className="staff-popup-card relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
       >
         <div className="staff-popup-image overflow-y-auto overscroll-contain">
           <div className="relative w-full aspect-[3/4]">
             <Image
               src={STAFF_RECRUIT_POPUP_CONFIG.imageSrc}
-              alt={STAFF_RECRUIT_POPUP_IMAGE_ALT}
+              alt={locale === "ko" ? STAFF_RECRUIT_POPUP_IMAGE_ALT : tr("일일남매 스태프 모집")}
               fill
               priority
               sizes="420px"
@@ -149,7 +153,7 @@ export default function StaffRecruitPopup() {
             onClick={() => close("close")}
             className="h-12 flex-1 rounded-xl bg-gray-100 text-base font-semibold text-gray-700 transition-colors hover:bg-gray-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
           >
-            닫기
+            {tr("닫기")}
           </button>
           <button
             ref={applyButtonRef}
@@ -157,7 +161,7 @@ export default function StaffRecruitPopup() {
             onClick={handleApply}
             className="h-12 flex-1 rounded-xl bg-[#6CC4FF] text-base font-bold text-[#0B1A2B] transition-colors hover:bg-[#55B8FA] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900"
           >
-            지원하기
+            {tr("지원하기")}
           </button>
         </div>
 
@@ -166,7 +170,7 @@ export default function StaffRecruitPopup() {
           onClick={() => close("hide_today")}
           className="h-11 shrink-0 text-sm text-gray-500 underline underline-offset-2 transition-colors hover:text-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gray-900"
         >
-          오늘 하루 보지 않기
+          {tr("오늘 하루 보지 않기")}
         </button>
       </div>
 

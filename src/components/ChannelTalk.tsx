@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useSiteLocale } from "@/utils/siteLocale";
 import { usePathname } from "next/navigation";
 
 const CHANNEL_TALK_PLUGIN_KEY = "07bb5b7d-3d34-4ee8-96bf-09b6d662f6ed";
 
-type ChannelLanguage = "ko" | "en";
+type ChannelLanguage = "ko" | "en" | "ja" | "zh";
 
 declare global {
   interface Window {
@@ -50,13 +51,7 @@ function loadChannelTalkScript() {
 export default function ChannelTalk() {
   const bootedLanguage = useRef<ChannelLanguage | null>(null);
   const pathname = usePathname() ?? "/";
-  const channelLanguage: ChannelLanguage = pathname.startsWith(
-    "/playroom/form/playtest/en",
-  )
-    || pathname.startsWith("/playroom/form/playtest/ja")
-    || pathname.startsWith("/playroom/form/playtest/zh")
-    ? "en"
-    : "ko";
+  const [channelLanguage] = useSiteLocale();
   const isDayNammeFocusedPage =
     pathname === "/offline/11namme/apply";
 

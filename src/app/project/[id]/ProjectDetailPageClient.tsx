@@ -1,15 +1,30 @@
 "use client";
 
+import { useMessages, useSiteLocale, type SiteLocale } from "@/utils/siteLocale";
+import messages from "@/messages/project";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import type { ProjectDetail } from "@/types/notion";
 
 export default function ProjectDetailPageClient({
-  project,
+  project: source,
+  translations,
 }: {
   project: ProjectDetail;
+  translations: Partial<Record<SiteLocale, string>>;
 }) {
+  const tr = useMessages(messages);
+  const [locale] = useSiteLocale();
+  const project = {
+    ...source,
+    title: tr(source.title),
+    description: tr(source.description),
+    category: tr(source.category),
+    tags: source.tags?.map(tr),
+    partner: tr(source.partner || ""),
+    content: translations[locale] ?? source.content,
+  };
   const [playingIndex, setPlayingIndex] = useState<number | null>(null);
 
   // 유튜브 비디오 ID 추출 함수
@@ -147,7 +162,7 @@ export default function ProjectDetailPageClient({
                 d="M15 19l-7-7 7-7"
               />
             </svg>
-            프로젝트 목록으로
+            {tr("프로젝트 목록으로")}
           </Link>
 
           {/* 프로젝트 제목 */}
@@ -197,7 +212,7 @@ export default function ProjectDetailPageClient({
                           width="100%"
                           height="100%"
                           src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
-                          title={`${project.title} 영상 ${index + 1}`}
+                          title={`${project.title} ${tr("영상")} ${index + 1}`}
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                           allowFullScreen
                           className="w-full h-full"
@@ -206,7 +221,7 @@ export default function ProjectDetailPageClient({
                         <>
                           <Image
                             src={imageSrc}
-                            alt={`${project.title} 이미지 ${index + 1}`}
+                            alt={`${project.title} ${tr("이미지")} ${index + 1}`}
                             fill
                             style={{ objectFit: "cover" }}
                             sizes="(max-width: 768px) 85vw, (max-width: 1024px) 90vw, 50vw"
@@ -237,7 +252,7 @@ export default function ProjectDetailPageClient({
                                 className="mt-4 px-4 py-1.5 bg-black/60 text-white text-xs rounded-full hover:bg-black/80 transition-colors pointer-events-auto"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                유튜브에서 보기 ↗
+                                {tr("유튜브에서 보기 ↗")}
                               </a>
                             </div>
                           )}
@@ -742,12 +757,12 @@ export default function ProjectDetailPageClient({
             <div className="space-y-6">
               <div className="bg-gray-50 rounded-lg p-4 sm:p-5 md:p-6">
                 <h3 className="text-base sm:text-lg md:text-lg lg:text-xl font-bold text-gray-900 mb-3 sm:mb-4">
-                  프로젝트 정보
+                  {tr("프로젝트 정보")}
                 </h3>
                 <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm md:text-sm lg:text-base">
                   {project.partner && (
                     <div>
-                      <span className="text-gray-500">파트너</span>
+                      <span className="text-gray-500">{tr("파트너")}</span>
                       <p className="text-gray-900 font-medium">
                         {project.partner}
                       </p>
@@ -755,7 +770,7 @@ export default function ProjectDetailPageClient({
                   )}
                   {project.year && (
                     <div>
-                      <span className="text-gray-500">연도</span>
+                      <span className="text-gray-500">{tr("연도")}</span>
                       <p className="text-gray-900 font-medium">
                         {project.year}
                       </p>
@@ -763,7 +778,7 @@ export default function ProjectDetailPageClient({
                   )}
                   {project.date && (
                     <div>
-                      <span className="text-gray-500">날짜</span>
+                      <span className="text-gray-500">{tr("날짜")}</span>
                       <p className="text-gray-900 font-medium">
                         {project.date}
                       </p>
@@ -771,7 +786,7 @@ export default function ProjectDetailPageClient({
                   )}
                   {project.category && (
                     <div>
-                      <span className="text-gray-500">카테고리</span>
+                      <span className="text-gray-500">{tr("카테고리")}</span>
                       <p className="text-gray-900 font-medium">
                         {project.category}
                       </p>
@@ -779,7 +794,7 @@ export default function ProjectDetailPageClient({
                   )}
                   {project.link && project.link !== "#" && (
                     <div>
-                      <span className="text-gray-500">관련 링크</span>
+                      <span className="text-gray-500">{tr("관련 링크")}</span>
                       <p className="text-gray-900 font-medium">
                         <a
                           href={project.link}
@@ -789,8 +804,8 @@ export default function ProjectDetailPageClient({
                         >
                           {project.link.includes("youtube.com") ||
                           project.link.includes("youtu.be")
-                            ? "유튜브 영상 보기 ↗"
-                            : "프로젝트 링크 보기 ↗"}
+                            ? tr("유튜브 영상 보기 ↗")
+                            : tr("프로젝트 링크 보기 ↗")}
                         </a>
                       </p>
                     </div>
@@ -806,16 +821,16 @@ export default function ProjectDetailPageClient({
       <section className="py-16 md:py-20 bg-gray-50">
         <div className="max-w-[1200px] mx-auto px-5 md:px-8 text-center">
           <h2 className="text-xl sm:text-[24px] md:text-[28px] lg:text-[32px] font-bold text-gray-900 mb-3 sm:mb-4">
-            다른 프로젝트도 둘러보세요
+            {tr("다른 프로젝트도 둘러보세요")}
           </h2>
           <p className="text-[15px] sm:text-[16px] md:text-[17px] lg:text-lg text-gray-600 mb-6 sm:mb-7 md:mb-8">
-            쏘빅의 다양한 프로젝트를 만나보세요
+            {tr("쏘빅의 다양한 프로젝트를 만나보세요")}
           </p>
           <Link
             href="/project"
             className="inline-block bg-black text-white px-6 sm:px-7 md:px-8 py-2.5 sm:py-3 md:py-4 text-sm sm:text-base md:text-lg font-semibold hover:bg-gray-800 transition-colors rounded-full"
           >
-            프로젝트 목록 보기
+            {tr("프로젝트 목록 보기")}
           </Link>
         </div>
       </section>

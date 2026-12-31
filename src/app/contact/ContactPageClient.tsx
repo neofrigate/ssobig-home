@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessages, getLegalUrl, useSiteLocale } from "@/utils/siteLocale";
+import messages from "@/messages/contact";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import Footer from "../../components/Footer";
@@ -15,6 +17,8 @@ const HINT = `\n\n이런 내용이 있으면 더 빨리 답할 수 있어요\n·
 type Status = "idle" | "sending" | "done" | "error";
 
 export default function ContactPageClient() {
+  const tr = useMessages(messages);
+  const [locale] = useSiteLocale();
   const [selected, setSelected] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [name, setName] = useState("");
@@ -101,45 +105,44 @@ export default function ContactPageClient() {
           {status === "done" ? (
             <div className="py-10 md:py-16">
               <h1 className="text-[26px] sm:text-[30px] md:text-[36px] font-bold text-gray-900 leading-tight mb-4">
-                문의가 접수됐어요
+                {tr("문의가 접수됐어요")}
               </h1>
               <p className="text-[15px] md:text-lg text-gray-600 leading-relaxed mb-2">
-                확인 후 영업일 기준 3일 안에 연락드릴게요.
+                {tr("확인 후 영업일 기준 3일 안에 연락드릴게요.")}
               </p>
               {receiptId && (
                 <p className="text-sm text-gray-500 mb-10">
-                  접수 번호 <span className="font-semibold text-gray-800">{receiptId}</span>
+                  {tr("접수 번호")}{" "}<span className="font-semibold text-gray-800">{receiptId}</span>
                 </p>
               )}
               <Link
                 href="/project"
                 className="inline-block bg-black text-white px-8 py-3.5 text-sm sm:text-base font-semibold hover:bg-gray-800 transition-colors"
               >
-                다른 프로젝트 보기
+                {tr("다른 프로젝트 보기")}
               </Link>
             </div>
           ) : (
             <>
               <div className="mb-10 md:mb-14">
                 <h1 className="text-[26px] sm:text-[30px] md:text-[36px] font-bold text-gray-900 leading-tight mb-4">
-                  쏘빅과 함께 만들 프로젝트를
+                  {tr("쏘빅과 함께 만들 프로젝트를")}
                   <br />
-                  알려 주세요
+                  {tr("알려 주세요")}
                 </h1>
                 <p className="text-[15px] md:text-lg text-gray-600 leading-relaxed">
-                  모든 만남이 즐거운 경험이 되도록, 공간·행사·콘텐츠 무엇이든
-                  함께 고민해요. 정해진 형식 없이 편하게 적어 주세요.
+                  {tr("모든 만남이 즐거운 경험이 되도록, 공간·행사·콘텐츠 무엇이든 함께 고민해요. 정해진 형식 없이 편하게 적어 주세요.")}
                 </p>
               </div>
 
               <form onSubmit={onSubmit} noValidate className="space-y-10">
                 <fieldset>
                   <legend className="text-base md:text-lg font-bold text-gray-900 mb-1">
-                    어떤 협업인가요?{" "}
-                    <span className="text-sm font-normal text-gray-400">선택</span>
+                    {tr("어떤 협업인가요?")}{" "}
+                    <span className="text-sm font-normal text-gray-400">{tr("선택")}</span>
                   </legend>
                   <p className="text-sm text-gray-500 mb-3">
-                    가까운 것을 골라 주세요. 어렵다면 건너뛰어도 돼요.
+                    {tr("가까운 것을 골라 주세요. 어렵다면 건너뛰어도 돼요.")}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {CONTACT_CATEGORIES.map((category) => {
@@ -157,7 +160,7 @@ export default function ContactPageClient() {
                               : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                           }`}
                         >
-                          {category.label}
+                          {tr(category.label)}
                         </button>
                       );
                     })}
@@ -169,11 +172,11 @@ export default function ContactPageClient() {
                     htmlFor="contact-message"
                     className="block text-base md:text-lg font-bold text-gray-900 mb-1"
                   >
-                    하고 싶은 이야기를 자유롭게 들려주세요{" "}
-                    <span className="text-sm font-semibold text-red-600">필수</span>
+                    {tr("하고 싶은 이야기를 자유롭게 들려주세요")}{" "}
+                    <span className="text-sm font-semibold text-red-600">{tr("필수")}</span>
                   </label>
                   <p className="text-sm text-gray-500 mb-3">
-                    정해진 형식은 없어요. 아는 만큼만 적어 주세요.
+                    {tr("정해진 형식은 없어요. 아는 만큼만 적어 주세요.")}
                   </p>
                   <textarea
                     id="contact-message"
@@ -181,7 +184,7 @@ export default function ContactPageClient() {
                     onChange={(e) => setMessage(e.target.value)}
                     maxLength={CONTACT_LIMITS.message}
                     rows={8}
-                    placeholder={`${example}${HINT}`}
+                    placeholder={`${tr(example)}${tr(HINT)}`}
                     className="w-full rounded-lg border border-gray-300 px-4 py-3 text-base leading-relaxed text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                   />
                 </div>
@@ -192,8 +195,8 @@ export default function ContactPageClient() {
                       htmlFor="contact-name"
                       className="block text-base font-bold text-gray-900 mb-2"
                     >
-                      성함 또는 회사명{" "}
-                      <span className="text-sm font-semibold text-red-600">필수</span>
+                      {tr("성함 또는 회사명")}{" "}
+                      <span className="text-sm font-semibold text-red-600">{tr("필수")}</span>
                     </label>
                     <input
                       id="contact-name"
@@ -202,7 +205,7 @@ export default function ContactPageClient() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       maxLength={CONTACT_LIMITS.name}
-                      placeholder="편하게 불러 드릴 이름"
+                      placeholder={tr("편하게 불러 드릴 이름")}
                       className="w-full rounded-lg border border-gray-300 px-4 py-3 text-base text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                     />
                   </div>
@@ -211,8 +214,8 @@ export default function ContactPageClient() {
                       htmlFor="contact-contact"
                       className="block text-base font-bold text-gray-900 mb-2"
                     >
-                      연락처{" "}
-                      <span className="text-sm font-semibold text-red-600">필수</span>
+                      {tr("연락처")}{" "}
+                      <span className="text-sm font-semibold text-red-600">{tr("필수")}</span>
                     </label>
                     <input
                       id="contact-contact"
@@ -221,14 +224,14 @@ export default function ContactPageClient() {
                       value={contact}
                       onChange={(e) => setContact(e.target.value)}
                       maxLength={CONTACT_LIMITS.contact}
-                      placeholder="이메일이나 전화번호 중 편한 것"
+                      placeholder={tr("이메일이나 전화번호 중 편한 것")}
                       className="w-full rounded-lg border border-gray-300 px-4 py-3 text-base text-gray-900 placeholder:text-gray-400 focus:border-gray-900 focus:outline-none focus:ring-1 focus:ring-gray-900"
                     />
                   </div>
                 </div>
 
                 <div className="hidden" aria-hidden="true">
-                  <label htmlFor="contact-website">웹사이트</label>
+                  <label htmlFor="contact-website">{tr("웹사이트")}</label>
                   <input
                     id="contact-website"
                     type="text"
@@ -249,8 +252,7 @@ export default function ContactPageClient() {
                       className="mt-1 h-5 w-5 flex-none accent-black"
                     />
                     <label htmlFor="contact-consent" className="text-[15px] text-gray-800">
-                      <span className="font-semibold">[필수]</span> 개인정보 수집·이용에
-                      동의합니다
+                      <span className="font-semibold">{tr("[필수]")}</span>{" "}{tr("개인정보 수집·이용에 동의합니다")}
                     </label>
                     <button
                       type="button"
@@ -259,7 +261,7 @@ export default function ContactPageClient() {
                       aria-controls="contact-policy"
                       className="ml-auto flex-none text-sm text-gray-500 underline underline-offset-2 hover:text-gray-900"
                     >
-                      {showPolicy ? "접기" : "자세히 보기"}
+                      {showPolicy ? tr("접기") : tr("자세히 보기")}
                     </button>
                   </div>
                   {showPolicy && (
@@ -268,36 +270,31 @@ export default function ContactPageClient() {
                       className="mt-4 border-t border-gray-200 pt-4 text-sm leading-relaxed text-gray-600"
                     >
                       <p className="mb-2">
-                        주식회사 쏘빅은 협업 문의에 답하기 위해 아래와 같이 개인정보를
-                        수집·이용합니다.
+                        {tr("주식회사 쏘빅은 협업 문의에 답하기 위해 아래와 같이 개인정보를 수집·이용합니다.")}
                       </p>
                       <ul className="list-disc space-y-1 pl-5">
                         <li>
-                          수집 항목: 성함 또는 회사명, 연락처(이메일 또는 전화번호), 문의
-                          내용에 직접 적은 정보
+                          {tr("수집 항목: 성함 또는 회사명, 연락처(이메일 또는 전화번호), 문의 내용에 직접 적은 정보")}
                         </li>
-                        <li>이용 목적: 협업 문의 확인, 답변과 상담 연락</li>
+                        <li>{tr("이용 목적: 협업 문의 확인, 답변과 상담 연락")}</li>
                         <li>
-                          보관 기간: 문의를 받은 날부터 1년 동안 보관한 뒤 지체 없이
-                          파기합니다. 협업 계약으로 이어지면 관련 법령이 정한 기간 동안
-                          보관합니다.
+                          {tr("보관 기간: 문의를 받은 날부터 1년 동안 보관한 뒤 지체 없이 파기합니다. 협업 계약으로 이어지면 관련 법령이 정한 기간 동안 보관합니다.")}
                         </li>
                         <li>
-                          동의하지 않으실 수 있어요. 다만 동의하지 않으시면 문의를 접수할
-                          수 없어요.
+                          {tr("동의하지 않으실 수 있어요. 다만 동의하지 않으시면 문의를 접수할 수 없어요.")}
                         </li>
                       </ul>
                       <p className="mt-2">
-                        자세한 내용은{" "}
+                        {tr("자세한 내용은")}{" "}
                         <a
-                          href="/privacy_policy.html"
+                          href={getLegalUrl("privacy_policy", locale)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="underline underline-offset-2"
                         >
-                          개인정보 처리방침
+                          {tr("개인정보 처리방침")}
                         </a>
-                        을 확인해 주세요.
+                        {tr("을 확인해 주세요.")}
                       </p>
                     </div>
                   )}
@@ -305,7 +302,7 @@ export default function ContactPageClient() {
 
                 {status === "error" && errorText && (
                   <p role="alert" className="text-[15px] font-medium text-red-600">
-                    {errorText}
+                    {tr(errorText)}
                   </p>
                 )}
 
@@ -314,7 +311,7 @@ export default function ContactPageClient() {
                   disabled={status === "sending"}
                   className="w-full sm:w-auto bg-black text-white px-10 py-4 text-base font-semibold hover:bg-gray-800 transition-colors disabled:opacity-60"
                 >
-                  {status === "sending" ? "보내는 중…" : "문의 보내기"}
+                  {status === "sending" ? tr("보내는 중…") : tr("문의 보내기")}
                 </button>
               </form>
             </>

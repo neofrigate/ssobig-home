@@ -1,3 +1,4 @@
+import { useApplicationCopy } from "@/utils/sessionCopy";
 import Image from "next/image";
 import { ChangeEvent } from "react";
 
@@ -12,6 +13,7 @@ export default function StepPhoto({
   isOptimizing,
   onPhotoChange,
 }: StepPhotoProps) {
+  const tr = useApplicationCopy();
   return (
     <div>
       <label className="flex min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/5 px-4 py-8 text-center transition active:bg-white/10">
@@ -20,18 +22,18 @@ export default function StepPhoto({
             <div className="relative mx-auto aspect-square w-full max-w-[220px] overflow-hidden rounded-2xl">
               <Image
                 src={photoPreviewUrl}
-                alt="업로드한 프로필 미리보기"
+                alt={tr("업로드한 프로필 미리보기")}
                 fill
                 className="object-cover"
                 unoptimized
               />
             </div>
             <p className="mt-4 text-xs font-semibold text-[#FF6B9F]">
-              다른 사진으로 변경하기
+              {tr("다른 사진으로 변경하기")}
             </p>
             {isOptimizing && (
               <p className="mt-2 text-xs text-white/45">
-                사진을 업로드하기 좋게 최적화하는 중이에요
+                {tr("사진을 업로드하기 좋게 최적화하는 중이에요")}
               </p>
             )}
           </div>
@@ -55,17 +57,17 @@ export default function StepPhoto({
               </svg>
             </div>
             <p className="mt-4 text-sm font-semibold text-white/70">
-              사진 선택하기
+              {tr("사진 선택하기")}
             </p>
             <p className="mt-1 text-xs text-white/35">
-              본인의 매력이 잘 드러나는 사진 한 장을 올려주세요
+              {tr("본인의 매력이 잘 드러나는 사진 한 장을 올려주세요")}
             </p>
             <p className="mt-1 text-[11px] text-white/30">
-              JPG, PNG, HEIC/HEIF 등 이미지 파일을 올릴 수 있고 4MB를 넘으면 자동으로 최적화해요
+              {tr("JPG, PNG, HEIC/HEIF 등 이미지 파일을 올릴 수 있고 4MB를 넘으면 자동으로 최적화해요")}
             </p>
             {isOptimizing && (
               <p className="mt-2 text-xs text-white/45">
-                사진을 업로드하기 좋게 최적화하는 중이에요
+                {tr("사진을 업로드하기 좋게 최적화하는 중이에요")}
               </p>
             )}
           </>

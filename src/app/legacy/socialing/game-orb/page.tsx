@@ -1,5 +1,8 @@
 "use client";
 
+import { formatSession } from "@/utils/sessionCopy";
+import { useSiteLocale, useMessages } from "@/utils/siteLocale";
+import messages from "@/messages/legacy";
 import React, { useState, useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
 import Image from "next/image";
@@ -11,6 +14,8 @@ interface GameSchedule {
 }
 
 export default function GameOrbPage() {
+  const [locale] = useSiteLocale();
+  const tr = useMessages(messages);
   const [gameSchedules, setGameSchedules] = useState<GameSchedule>({
     불면증마피아: [],
     캠퍼스라이프: [],
@@ -153,7 +158,7 @@ export default function GameOrbPage() {
         <div className="fixed inset-0 -z-10">
           <Image
             src="/ssobig_assets/gameorb/hero-main.jpg"
-            alt="게임오브 배경"
+            alt={tr("게임오브 배경")}
             fill
             style={{ objectFit: "cover", objectPosition: "center" }}
             priority
@@ -169,7 +174,7 @@ export default function GameOrbPage() {
           <div className="w-full max-w-[400px] h-[96px] sm:h-[150px] relative flex justify-center items-center mx-auto">
             <Image
               src="/ssobig_assets/gameorb/brand-logo.png"
-              alt="게임오브 로고"
+              alt={tr("게임오브 로고")}
               fill
               style={{ objectFit: "contain" }}
               className="mx-auto"
@@ -184,12 +189,12 @@ export default function GameOrbPage() {
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center text-neutral-300 hover:text-white transition-colors group"
-            aria-label="인스타그램으로 이동"
+            aria-label={tr("인스타그램으로 이동")}
           >
             <div className="w-[24px] h-[24px]">
               <Image
                 src="/ssobig_assets/home/icon-instagram-circle.png"
-                alt="인스타그램 아이콘"
+                alt={tr("인스타그램 아이콘")}
                 width={24}
                 height={24}
                 className="w-full h-full filter brightness-0 invert"
@@ -200,15 +205,12 @@ export default function GameOrbPage() {
           {/* 텍스트 섹션 */}
           <div className="text-left w-full">
             <h2 className="text-[24px] sm:text-[28px] font-bold text-white mb-[12.26px]">
-              Game Orb 게임오브
+              {tr("Game Orb 게임오브")}
             </h2>
             <p className="text-[14px] sm:text-[16px] text-neutral-300 w-full leading-relaxed">
-              TV 게임 예능 프로그램의 짜릿하고 지적인 게임들을 현실에서 더
-              재밌게 구현해내는 곳!
+              {tr("TV 게임 예능 프로그램의 짜릿하고 지적인 게임들을 현실에서 더 재밌게 구현해내는 곳!")}
               <br />
-              &lt;더 지니어스&gt;, &lt;크라임씬&gt;, &lt;피의 게임&gt;,
-              &lt;데블스 플랜&gt;을 보며 느꼈던 두근거림과 감동을 일상의 만남
-              속에 불러와, 참가자들이 주인공이 되어보는 장을 만들고자 합니다.
+              {tr("<더 지니어스>, <크라임씬>, <피의 게임>, <데블스 플랜>을 보며 느꼈던 두근거림과 감동을 일상의 만남 속에 불러와, 참가자들이 주인공이 되어보는 장을 만들고자 합니다.")}
             </p>
           </div>
         </div>
@@ -224,7 +226,7 @@ export default function GameOrbPage() {
             <div className="relative w-[120px] sm:w-[190px] md:w-[228px] aspect-[3/4] rounded-lg overflow-hidden shadow-lg transition-transform group-hover:scale-105 group-hover:shadow-2xl flex-shrink-0">
               <Image
                 src="/ssobig_assets/socialing/poster_소셜지니어스.png"
-                alt="소셜지니어스 포스터"
+                alt={tr("소셜지니어스 포스터")}
                 fill
                 className="object-cover"
                 sizes="(max-width: 640px) 120px, (max-width: 768px) 190px, 228px"
@@ -235,13 +237,13 @@ export default function GameOrbPage() {
             {/* 설명 */}
             <div className="flex-1 text-left">
               <h3 className="text-lg sm:text-2xl font-bold text-white mb-1 sm:mb-2 group-hover:text-purple-300 transition-colors">
-                🎮 소셜지니어스
+                {tr("🎮 소셜지니어스")}
               </h3>
               <p className="text-xs sm:text-base text-neutral-300 leading-relaxed">
-                흥미진진한 게임 예능에 지금 바로 참여하세요
+                {tr("흥미진진한 게임 예능에 지금 바로 참여하세요")}
               </p>
               <div className="mt-2 sm:mt-3 inline-flex items-center text-white/80 group-hover:text-white transition-colors">
-                <span className="text-xs sm:text-base">자세히 보기 →</span>
+                <span className="text-xs sm:text-base">{tr("자세히 보기 →")}</span>
               </div>
             </div>
           </Link>
@@ -257,7 +259,7 @@ export default function GameOrbPage() {
             <div className="relative w-[120px] sm:w-[190px] md:w-[228px] aspect-[3/4] rounded-lg overflow-hidden shadow-lg transition-transform group-hover:scale-105 group-hover:shadow-2xl flex-shrink-0">
               <Image
                 src="/ssobig_assets/socialing/poster_오픈카톡방.png"
-                alt="게임오브 카톡방 포스터"
+                alt={tr("게임오브 카톡방 포스터")}
                 fill
                 className="object-cover"
                 sizes="(max-width: 640px) 120px, (max-width: 768px) 190px, 228px"
@@ -268,13 +270,13 @@ export default function GameOrbPage() {
             {/* 설명 */}
             <div className="flex-1 text-left">
               <h3 className="text-lg sm:text-2xl font-bold text-white mb-1 sm:mb-2 group-hover:text-purple-300 transition-colors">
-                💬 게임오브 비밀 카톡방
+                {tr("💬 게임오브 비밀 카톡방")}
               </h3>
               <p className="text-xs sm:text-base text-neutral-300 leading-relaxed">
-                게임 애호가들과 함께하는 비밀 카톡방에 참여하세요
+                {tr("게임 애호가들과 함께하는 비밀 카톡방에 참여하세요")}
               </p>
               <div className="mt-2 sm:mt-3 inline-flex items-center text-white/80 group-hover:text-white transition-colors">
-                <span className="text-xs sm:text-base">참여하기 →</span>
+                <span className="text-xs sm:text-base">{tr("참여하기 →")}</span>
               </div>
             </div>
           </a>
@@ -282,7 +284,7 @@ export default function GameOrbPage() {
           {/* 모집중인 게임 라인업 섹션 */}
           <div className="w-full mt-16 sm:mt-20">
             <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-6 sm:mb-8 text-center w-full">
-              모집중인 게임 라인업
+              {tr("모집중인 게임 라인업")}
             </h3>
             <div className="grid grid-cols-3 gap-3 sm:gap-4 md:gap-6 w-full">
               {/* 불면증마피아 */}
@@ -290,14 +292,14 @@ export default function GameOrbPage() {
                 <div className="relative aspect-[3/4] rounded-lg overflow-hidden shadow-lg mb-2 sm:mb-3">
                   <Image
                     src="/ssobig_assets/socialing/poster_불면증마피아.png"
-                    alt="불면증마피아"
+                    alt={tr("불면증마피아")}
                     fill
                     className="object-cover"
                     sizes="(max-width: 640px) 33vw, (max-width: 768px) 200px, 220px"
                   />
                 </div>
                 <h4 className="text-xs sm:text-sm md:text-base font-semibold text-white mb-1">
-                  불면증마피아
+                  {tr("불면증마피아")}
                 </h4>
                 {gameSchedules.불면증마피아.length > 0 ? (
                   gameSchedules.불면증마피아
@@ -307,12 +309,12 @@ export default function GameOrbPage() {
                         key={idx}
                         className="text-xs sm:text-sm text-neutral-300"
                       >
-                        - {schedule.date} {schedule.time}
+                        - {formatSession(schedule.date, locale)} {schedule.time}
                       </p>
                     ))
                 ) : (
                   <p className="text-xs sm:text-sm text-neutral-300">
-                    - 일정 준비중
+                    {tr("- 일정 준비중")}
                   </p>
                 )}
               </div>
@@ -321,14 +323,14 @@ export default function GameOrbPage() {
                 <div className="relative aspect-[3/4] rounded-lg overflow-hidden shadow-lg mb-2 sm:mb-3">
                   <Image
                     src="/ssobig_assets/socialing/poster_캠퍼스라이프.jpg"
-                    alt="캠퍼스라이프"
+                    alt={tr("캠퍼스라이프")}
                     fill
                     className="object-cover"
                     sizes="(max-width: 640px) 33vw, (max-width: 768px) 200px, 220px"
                   />
                 </div>
                 <h4 className="text-xs sm:text-sm md:text-base font-semibold text-white mb-1">
-                  캠퍼스라이프
+                  {tr("캠퍼스라이프")}
                 </h4>
                 {gameSchedules.캠퍼스라이프.length > 0 ? (
                   gameSchedules.캠퍼스라이프
@@ -338,12 +340,12 @@ export default function GameOrbPage() {
                         key={idx}
                         className="text-xs sm:text-sm text-neutral-300"
                       >
-                        - {schedule.date} {schedule.time}
+                        - {formatSession(schedule.date, locale)} {schedule.time}
                       </p>
                     ))
                 ) : (
                   <p className="text-xs sm:text-sm text-neutral-300">
-                    - 일정 준비중
+                    {tr("- 일정 준비중")}
                   </p>
                 )}
               </div>
@@ -352,14 +354,14 @@ export default function GameOrbPage() {
                 <div className="relative aspect-[3/4] rounded-lg overflow-hidden shadow-lg mb-2 sm:mb-3">
                   <Image
                     src="/ssobig_assets/socialing/poster_이중스파이.png"
-                    alt="이중스파이"
+                    alt={tr("이중스파이")}
                     fill
                     className="object-cover"
                     sizes="(max-width: 640px) 33vw, (max-width: 768px) 200px, 220px"
                   />
                 </div>
                 <h4 className="text-xs sm:text-sm md:text-base font-semibold text-white mb-1">
-                  이중스파이
+                  {tr("이중스파이")}
                 </h4>
                 {gameSchedules.이중스파이.length > 0 ? (
                   gameSchedules.이중스파이.slice(0, 2).map((schedule, idx) => (
@@ -367,12 +369,12 @@ export default function GameOrbPage() {
                       key={idx}
                       className="text-xs sm:text-sm text-neutral-300"
                     >
-                      - {schedule.date} {schedule.time}
+                      - {formatSession(schedule.date, locale)} {schedule.time}
                     </p>
                   ))
                 ) : (
                   <p className="text-xs sm:text-sm text-neutral-300">
-                    - 일정 준비중
+                    {tr("- 일정 준비중")}
                   </p>
                 )}
               </div>

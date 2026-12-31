@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessages } from "@/utils/siteLocale";
+import messages from "@/messages/common";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -10,6 +12,7 @@ interface FooterProps {
 }
 
 const Footer = ({ mode = "dark" }: FooterProps) => {
+  const tr = useMessages(messages);
   const [isFooterOpen, setIsFooterOpen] = useState(false);
   const [platform, setPlatform] = useState<"ios" | "android" | "other">("other");
 
@@ -92,7 +95,7 @@ const Footer = ({ mode = "dark" }: FooterProps) => {
                     ? "bg-gray-100 hover:bg-gray-200"
                     : "bg-white/10 hover:bg-white/20"
                 }`}
-                aria-label="인스타그램"
+                aria-label={tr("인스타그램")}
               >
                 <svg
                   className={`w-5 h-5 ${
@@ -115,7 +118,7 @@ const Footer = ({ mode = "dark" }: FooterProps) => {
                     ? "bg-gray-100 hover:bg-gray-200"
                     : "bg-white/10 hover:bg-white/20"
                 }`}
-                aria-label="유튜브"
+                aria-label={tr("유튜브")}
               >
                 <svg
                   className={`w-5 h-5 ${
@@ -141,16 +144,15 @@ const Footer = ({ mode = "dark" }: FooterProps) => {
                 isLight ? "text-gray-600" : "text-white/60"
               } text-xs leading-relaxed pt-2`}
             >
-              <p className="mb-1">대표자 : 조원철, 김수린</p>
-              <p className="mb-1">사업자등록번호 : 140-87-03096</p>
-              <p className="mb-1">전화번호 : 02-2635-7942</p>
+              <p className="mb-1">{tr("대표자 : 조원철, 김수린")}</p>
+              <p className="mb-1">{tr("사업자등록번호 : 140-87-03096")}</p>
+              <p className="mb-1">{tr("전화번호 : 02-2635-7942")}</p>
               <p className="mb-1">E-mail : ssobigstudio@gmail.com</p>
               <p className="mb-1">
-                통신판매업신고번호 : 제2026-서울서초-3828호
+                {tr("통신판매업신고번호 : 제2026-서울서초-3828호")}
               </p>
               <p className="mb-3">
-                주소 : 서울특별시 서초구 사평대로55길 37, (실란트로타워)지하2층
-                (반포동)
+                {tr("주소 : 서울특별시 서초구 사평대로55길 37, (실란트로타워)지하2층 (반포동)")}
               </p>
             </div>
           </div>

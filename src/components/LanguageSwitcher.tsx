@@ -108,6 +108,10 @@ const LanguageSwitcher = ({ variant, isLight }: LanguageSwitcherProps) => {
   const [isMounted, setIsMounted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const current = getSiteLocaleInfo(locale);
+  const [choose, close] = {
+    ko: ["언어 선택 · Language", "닫기"], en: ["Choose a language", "Close"],
+    ja: ["言語を選択", "閉じる"], zh: ["选择语言", "关闭"],
+  }[locale];
 
   useEffect(() => {
     setIsMounted(true);
@@ -209,19 +213,19 @@ const LanguageSwitcher = ({ variant, isLight }: LanguageSwitcherProps) => {
             <div className="fixed inset-0 z-[1000] md:hidden">
               <button
                 type="button"
-                aria-label="닫기"
+                aria-label={close}
                 className="absolute inset-0 bg-black/40"
                 onClick={() => setIsOpen(false)}
               />
               <div
                 role="dialog"
                 aria-modal="true"
-                aria-label="언어 선택 · Language"
+                aria-label={choose}
                 className="absolute inset-x-0 bottom-0 rounded-t-[20px] bg-white px-5 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))]"
               >
                 <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-gray-200" />
                 <p className="mb-2 text-lg font-bold text-gray-900">
-                  언어 선택 · Language
+                  {choose}
                 </p>
                 <LanguageOptions
                   current={locale}

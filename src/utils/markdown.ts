@@ -227,3 +227,14 @@ export function getAllCategories(): string[] {
   const categories = new Set(projects.map((project) => project.category));
   return Array.from(categories).sort();
 }
+
+// Load only the current case study's translations when rendering its detail page.
+export function getProjectTranslations(id: string) {
+  if (!/^[a-zA-Z0-9_-]+$/.test(id)) return {};
+  const result: Partial<Record<"en" | "ja" | "zh", string>> = {};
+  for (const locale of ["en", "ja", "zh"] as const) {
+    const file = path.join(projectsDirectory, locale, id + ".md");
+    if (fs.existsSync(file)) result[locale] = fs.readFileSync(file, "utf8");
+  }
+  return result;
+}
